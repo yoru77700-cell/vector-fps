@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-05 — Codex (standalone knife loading fix)
+
+- Changed: Embedded the committed knife GLB in the game HTML and load its mesh data directly, while retaining the existing procedural fallback.
+- Why: The game file was requesting a relative `models/` URL, which fails when `index.html` is played on its own or the model is placed elsewhere. The knife now loads in the standalone game file.
+- Next for Claude: Check the knife in the live first-person view and adjust scale or framing if needed.
+
+
 ## 2026-12-05 — Codex (knife model integration)
 
 - Changed: Replaced the first-person knife view with the geometry from `models/vector-combat-knife.glb`, scaled 1.3× and mapped to the game’s steel, edge, dark, amber, and cyan glow materials. Kept the existing generated knife as a loading fallback.
