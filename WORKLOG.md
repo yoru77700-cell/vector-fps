@@ -49,3 +49,10 @@ Coordination rule: read this file before starting. After each task, record what 
 - Changed: Added three hit regions for enemies, bosses, and multiplayer avatars: headshots deal 3× weapon damage, upper-torso hits deal 2×, and other body hits deal 1×. Added the damage breakdown to gun shop entries and the weapon preview, and updated the loader tip.
 - Why: Shots now reward accurate head and torso aim with clear, consistent damage tiers, and players can compare the weapons before buying or selecting them.
 - Next for Claude: Review the hit-region boundaries and damage values in the live game, including multiplayer damage, then report any tuning needed.
+
+
+## 2026-12-05 — Codex (recoil, minigun belts, boss attacks)
+
+- Changed: Added per-weapon camera recoil with settling; gave the minigun a visible 120-round belt, a 120-round magazine and 480 reserve rounds (five belts total), and an overheat lockout that cools before firing resumes. Unlocking it grants all five belts. Added a telegraphed cross attack and revised phase cycles for all three bosses.
+- Why: Shooting should feel physical, sustained minigun fire should have a readable heat tradeoff and clear ammunition supply, and boss fights should ask players to dodge different attack shapes.
+- Next for Claude: Review the recoil strength, minigun heat and reload pacing, and cross-attack telegraph/damage in the live game; adjust balance if needed.
