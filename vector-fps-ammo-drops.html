@@ -69,7 +69,7 @@ canvas{display:block}
 #weaponReadout{font-size:12px;color:#ffb866;font-weight:800}.weaponSil{display:inline-block;width:94px;height:18px;margin-right:10px;vertical-align:middle;position:relative;filter:drop-shadow(0 0 5px currentColor);color:#ffb866}
 .weaponSil:before{content:"";position:absolute;left:4px;top:5px;width:68px;height:7px;background:currentColor;clip-path:polygon(0 20%,62% 20%,62% 0,100% 0,100% 65%,58% 65%,48% 100%,35% 100%,28% 65%,0 65%)}
 .weaponSil:after{content:"";position:absolute;left:25px;top:11px;width:10px;height:10px;background:currentColor;transform:skew(-20deg)}
-#ammoDigits{font-size:24px;font-weight:900;line-height:1.1}.reserve{font-size:14px;opacity:.7}.gaugeLabel{font-size:9px;opacity:.65}.gaugeBars{display:flex;gap:4px;justify-content:flex-end;margin-top:6px}.gaugeBars i{display:block;width:18px;height:8px;background:#ffffff25;transform:skewX(-24deg);border:1px solid #ffffff2a}.gaugeBars i.on{background:#ffb866;box-shadow:0 0 7px #ffb866}.gaugeBars.heat i.on{background:#ef5d9d;box-shadow:0 0 7px #ef5d9d}
+#ammoDigits{font-size:24px;font-weight:900;line-height:1.1}.reserve{font-size:14px;opacity:.7}.gaugeLabel{font-size:9px;opacity:.65}.gaugeBars{display:flex;gap:4px;justify-content:flex-end;margin-top:6px}.gaugeBars i{display:block;width:18px;height:8px;background:#ffffff25;transform:skewX(-24deg);border:1px solid #ffffff2a}.gaugeBars i.on{background:#ffb866;box-shadow:0 0 7px #ffb866} .gaugeBars.heat i.on{background:#ef5d9d;box-shadow:0 0 7px #ef5d9d}#combatGauge.overheated{border-color:#ff5252;box-shadow:0 0 22px #ff525288,inset 0 0 0 1px #ff525244}#combatGauge.overheated .gaugeBars.heat i.on{background:#ff5252;box-shadow:0 0 9px #ff5252}
 #magShape{position:relative;margin:7px 0 0 auto;width:118px;height:30px;background:#161923;border:2px solid #ffffff55;overflow:hidden;box-shadow:inset 0 0 8px #000}.magFill{position:absolute;left:0;bottom:0;width:100%;height:100%;background:linear-gradient(90deg,#7dffb0,#ffb866);box-shadow:0 0 10px #ffb866;transition:width .12s}.magTick{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9%,#0008 9.5% 10%);pointer-events:none}.mag-round{clip-path:polygon(0 18%,78% 18%,100% 50%,78% 82%,0 82%)}.mag-pistol{width:92px;height:25px;clip-path:polygon(0 20%,84% 20%,100% 50%,84% 80%,0 80%)}.mag-sniper{width:74px;height:34px;clip-path:polygon(0 8%,100% 8%,86% 92%,14% 92%)}.mag-mini{width:132px;height:23px;border-radius:12px}.mag-ray{width:106px;height:30px;clip-path:polygon(0 50%,15% 8%,100% 8%,100% 92%,15% 92%)}
 #combatGauge.reloading{border-color:#ffb866;animation:reloadPulse .45s steps(2,end) infinite}#combatGauge.reloading .magFill{background:#ffb866;animation:reloadSweep 1.1s linear infinite}@keyframes reloadPulse{50%{box-shadow:0 0 24px #ffb866aa,inset 0 0 0 1px #fff8}}@keyframes reloadSweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 .quickSlots{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:7px;font-size:9px;color:#ffcf8c}.quickSlots b{color:#fff;margin-left:2px}
@@ -546,13 +546,13 @@ const dEl=document.getElementById("d"),sEl=document.getElementById("s"),bEl=docu
 // Cache HUD elements and build fixed bar cells once; the render loop only changes values that moved.
 const HUD={gauge:document.getElementById('combatGauge'),name:document.getElementById('weaponReadout'),digits:document.getElementById('ammoDigits'),label:document.getElementById('magLabel'),mag:document.getElementById('magShape'),fill:document.querySelector('#magShape .magFill'),ammo:document.getElementById('ammoBars'),heat:document.getElementById('heatBars'),frag:document.getElementById('fragCount'),smoke:document.getElementById('smokeCount'),med:document.getElementById('medCount'),cache:{}};
 for(let i=0;i<8;i++){HUD.ammo.appendChild(document.createElement('i'));HUD.heat.appendChild(document.createElement('i'))}
-function updateCombatHud(){const a=ammo[weapon],w=WP[weapon],h=Math.min(8,Math.ceil(heat*8)),key=[weapon,a?a.mag:'m',a?a.reserve:0,reloadT>0?1:0,h,infiniteAmmo?1:0,bag.frag,bag.smoke,bag.med].join('|');if(key===HUD.cache.key)return;HUD.cache.key=key;
- HUD.gauge.classList.toggle('reloading',reloadT>0);HUD.name.textContent=w.n;HUD.digits.innerHTML=a?(reloadT>0?'RELOAD <span class="reserve">IN PROGRESS</span>':a.mag+' <span class="reserve">/ '+(infiniteAmmo?'∞':a.reserve)+' · '+(infiniteAmmo?'∞':Math.ceil(a.reserve/w.mag))+' MAGS</span>'):'MELEE';HUD.label.textContent=a?'MAGAZINE / RESERVE · SPARE MAGS':'MELEE';HUD.frag.textContent=bag.frag;HUD.smoke.textContent=bag.smoke;HUD.med.textContent=bag.med;
+function updateCombatHud(){const a=ammo[weapon],w=WP[weapon],h=Math.min(8,Math.ceil(heat*8)),key=[weapon,a?a.mag:'m',a?a.reserve:0,reloadT>0?1:0,h,overheated?1:0,infiniteAmmo?1:0,bag.frag,bag.smoke,bag.med].join('|');if(key===HUD.cache.key)return;HUD.cache.key=key;
+ HUD.gauge.classList.toggle('reloading',reloadT>0);HUD.gauge.classList.toggle('overheated',!!(w.heat&&overheated));HUD.name.textContent=w.n;HUD.digits.innerHTML=a?(overheated&&w.heat?'OVERHEATED <span class="reserve">COOLING</span>':reloadT>0?'RELOAD <span class="reserve">IN PROGRESS</span>':a.mag+' <span class="reserve">/ '+(infiniteAmmo?'∞':a.reserve)+' · '+(infiniteAmmo?'∞':Math.ceil(a.reserve/w.mag))+' '+(weapon==='mini'?'BELTS':'MAGS')+'</span>'):'MELEE';HUD.label.textContent=a?(weapon==='mini'?'AMMO BELT / RESERVE · SPARE BELTS':'MAGAZINE / RESERVE · SPARE MAGS'):'MELEE';HUD.frag.textContent=bag.frag;HUD.smoke.textContent=bag.smoke;HUD.med.textContent=bag.med;
  HUD.mag.className='mag-'+(weapon==='pistol'?'pistol':weapon==='sniper'?'sniper':weapon==='mini'?'mini':weapon==='ray'?'ray':'round');HUD.mag.style.display=a?'block':'none';if(a)HUD.fill.style.width=(a.mag/w.mag*100)+'%';HUD.ammo.style.display=a?'flex':'none';HUD.ammo.querySelectorAll('i').forEach((q,i)=>q.classList.toggle('on',!!a&&i<Math.ceil(a.mag/w.mag*8)));HUD.heat.style.display=w.heat?'flex':'none';HUD.heat.querySelectorAll('i').forEach((q,i)=>q.classList.toggle('on',!!w.heat&&i<h));
 }
 // ===== combat: gun + PS2-style enemies =====
 scene.add(cam);
-let hp=100,kills=0,recoil=0,flashT=0,hitMark=0,fireCd=0,firing=false,spawnT=2,hurtCd=0,noHurt=0,meleeT=0,meleeDur=.42;
+let hp=100,kills=0,recoil=0,kickPitch=0,kickYaw=0,flashT=0,hitMark=0,fireCd=0,firing=false,spawnT=2,hurtCd=0,noHurt=0,meleeT=0,meleeDur=.42;
 const enemies=[],tracers=[],kEl=document.getElementById("k"),crossEl=document.getElementById("cross"),rc=new THREE.Raycaster(),mTr=new THREE.LineBasicMaterial({color:0xffe28a,fog:false});
 const mG=L(0x2b2f3a),mG2=L(0x6b7280),mGM=L(0x24272d),mBK=L(0x14161a),mTan=L(0x7a6a4a),mSl=L(0x1c2c4a),mMtl=L(0x8d949c),mFl2=B(0xffe28a);
 const CZ=new THREE.CylinderGeometry(1,1,1,10).rotateX(Math.PI/2);
@@ -593,6 +593,7 @@ gb(gunM,0,-.1,-.05,.04,.12,.05,mBK,.2);gb(gunM,.09,-.04,.2,.04,.04,.1,mBK);gc(gu
 for(let i=0;i<6;i++){const an=i*Math.PI/3;gc(barrels,Math.cos(an)*.055,Math.sin(an)*.055,0,.013,.6,mMtl)}
 gc(barrels,0,0,0,.04,.62,mGM);gc(barrels,0,0,-.25,.075,.025,mBK);gc(barrels,0,0,0,.075,.025,mBK);gc(barrels,0,0,.2,.075,.025,mBK);
 barrels.position.set(0,0,-.55);gunM.add(barrels);
+const mBelt=L(0xb58a49);for(let i=0;i<12;i++){const t=i/11,z=.17-t*.38,y=-.065+Math.sin(t*Math.PI)*.025;gb(gunM,.103,y,z,.018,.018,.04,mBK);gc(gunM,.113,y,z,.011,.038,i%2?mMtl:mBelt)}
 const muzM=mzl(gunM,0,0,-.9);
 // ray gun: finned retro blaster with glowing core
 const mCy=B(0x5af0ff),gunR=mkGun(.2,-.19,-.4);
@@ -873,7 +874,7 @@ function hitZone(o){return o.userData.zone||(o.userData.head?'head':'body')}
 function damageValue(key,zone){return Number((WP[key].dmg*HIT_MULT[zone]).toFixed(1)).toString()}
 function damagePreview(key){const w=WP[key];if(w.melee)return 'DAMAGE '+damageValue(key,'body')+' · FLAT';if(w.boom)return 'BLAST DAMAGE '+damageValue(key,'body');return 'DAMAGE · HEAD '+damageValue(key,'head')+' · UPPER '+damageValue(key,'upper')+' · REST '+damageValue(key,'body')}
 function shoot(){
-  const WW=WP[weapon],AA=ammo[weapon];if(reloadT>0)return;if(WW.melee){meleeSwing(WW);recoil=WW.rec;flashT=.1;return}if(AA&&AA.mag<=0){if(noReload)AA.mag=WW.mag;else{reload();return}}if(AA&&!infiniteAmmo)AA.mag--;if(WW.heat)heat=Math.min(1,heat+.035);
+  const WW=WP[weapon],AA=ammo[weapon];if(reloadT>0)return;if(WW.melee){meleeSwing(WW);recoil=WW.rec;flashT=.1;return}if(AA&&AA.mag<=0){if(noReload)AA.mag=WW.mag;else{reload();return}}if(AA&&!infiniteAmmo)AA.mag--;if(WW.heat){heat=Math.min(1,heat+(WW.heatPerShot||.035));if(heat>=1&&!overheated){overheated=true;toast('MINIGUN OVERHEATED')}}
   cam.updateMatrixWorld(true);const sf=scoped?(SC[weapon].adsSpread||0):1;rc.setFromCamera({x:(Math.random()-.5)*WP[weapon].spread*sf,y:(Math.random()-.5)*WP[weapon].spread*sf},cam);rc.far=weapon==="sniper"?220:120;
   const tg=[];enemies.forEach(e=>{if(!e.dead)e.parts.forEach(m=>tg.push(m))});
   if(boss&&boss.st!=="fall"&&boss.st!=="dead")boss.parts.forEach(m=>tg.push(m));
@@ -886,14 +887,14 @@ function shoot(){
   const a=new THREE.Vector3();if(mode==='night'){av.g.updateMatrixWorld(true);av.mz.getWorldPosition(a)}else{const VV=VIEWS[weapon],mzA=VV.m;mzA.visible=true;VV.g.updateMatrixWorld(true);mzA.getWorldPosition(a)}
   const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,end]),WP[weapon].ray?mTrR:mTr);scene.add(l);tracers.push({l,t:.07});
   if(net.started)emit({t:'shot',a:[r2(a.x),r2(a.y),r2(a.z)],e:[r2(end.x),r2(end.y),r2(end.z)],w:weapon});
-  recoil=WP[weapon].rec||1;flashT=.05;
+  recoil=WP[weapon].rec||1;kickPitch=Math.min(.24,kickPitch+(WW.kick||.008));kickYaw=clamp(kickYaw+(Math.random()-.5)*(WW.kickYaw||.004),-.08,.08);flashT=.05;
 }
 function updateCombat(dt){
-  hurtCd-=dt;noHurt+=dt;
+  hurtCd-=dt;noHurt+=dt;kickPitch*=Math.exp(-dt*2.8);kickYaw*=Math.exp(-dt*5);
   if(!owned[weapon])weapon='rifle';
-  unlockMelee();const W=WP[weapon];reloadStep(dt);if(!W.heat)heat=Math.max(0,heat-dt*.45);else heat=Math.max(0,heat-dt*.16);
+  unlockMelee();const W=WP[weapon];reloadStep(dt);if(W.heat){if(overheated){heat=Math.max(0,heat-dt*.55);if(heat<=.35){overheated=false;toast('MINIGUN COOLED')}}else if(!firing)heat=Math.max(0,heat-dt*.28)}else{heat=Math.max(0,heat-dt*.45);if(heat<=.35)overheated=false}
   if(W.spin){spin=firing?Math.min(1,spin+dt/W.spin):Math.max(0,spin-dt*2)}else spin=0;
-  fireCd-=dt;if(firing&&W.auto&&fireCd<=0&&stunT<=0&&reloadT<=0&&(!W.spin||spin>=1)&&(!W.heat||heat<1)){shoot();fireCd=W.cd*(scoped&&SC[weapon].adsCd||1)}
+  fireCd-=dt;if(firing&&W.auto&&fireCd<=0&&stunT<=0&&reloadT<=0&&(!W.spin||spin>=1)&&(!W.heat||(!overheated&&heat<1))){shoot();fireCd=W.cd*(scoped&&SC[weapon].adsCd||1)}
   updateBolts(dt);updateBoss(dt);updateFx(dt);updateNades(dt);updateSmoke(dt);updateCoins(dt);updateSparks(dt);updatePops(dt);updateDrops(dt);updateAmmoDrops(dt);
   for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.t-=dt;if(t.t<=0){scene.remove(t.l);t.l.geometry.dispose();tracers.splice(i,1)}}
   if(mode==='night')nightWaves(dt);if(mode==='boss'||(mode==='coop'&&net.role==='host'))bossRush(dt);if(mode==='endless')spawnT-=dt;if(mode==='endless'&&!boss&&dist>=bossAt)spawnBoss();if(mode==='endless'&&spawnT<=0&&enemies.length<5&&!boss){spawnEnemy();spawnT=Math.max(1.6,4-dist/300)*(.7+Math.random()*.6)}
@@ -939,15 +940,15 @@ addEventListener("mouseup",e=>{if(e.button===2)scoped=false;else firing=false});
 document.addEventListener("pointerlockchange",()=>{firing=false;scoped=false});
 // ===== weapons + weapon menu =====
 const WP={
-  rifle:{n:'ASSAULT RIFLE',cd:.18,dmg:1,spread:.04,auto:1,mag:30,reserve:120,reload:2.4,d:'Accurate and reliable. About 5 shots a second.'},
-  pistol:{n:'PISTOL',cd:.22,dmg:1.5,spread:.015,rec:.7,mag:12,reserve:72,reload:1.5,d:'Fast, accurate sidearm. Semi-auto.',lock:'Locked. Buy it in the Gun Shop (main menu).'},
-  sniper:{n:'SNIPER RIFLE',cd:1.1,dmg:6,spread:.14,rec:2.4,mag:5,reserve:25,reload:2.8,d:'One shot drops most enemies. Hold right-click for a high-zoom scope.',lock:'Locked. Buy it in the Gun Shop (main menu).'},
-  mini:{n:'MINIGUN',cd:.055,dmg:.45,spread:.09,spin:.35,auto:1,mag:100,reserve:300,reload:4.5,heat:1,d:'Spins up, then shreds. About 18 shots a second, lower damage per hit.',lock:'Locked. Defeat the boss to unlock.'},
-  ray:{n:'RAY GUN',cd:.13,dmg:1.6,spread:.025,auto:1,rec:.5,splash:3,ray:1,mag:24,reserve:96,reload:1.5,d:'Experimental plasma weapon. Rapid fire with splash damage.',lock:'Locked. Costs $1000 in the Gun Shop.'},
+  rifle:{n:'ASSAULT RIFLE',cd:.18,dmg:1,spread:.04,auto:1,kick:.008,kickYaw:.003,mag:30,reserve:120,reload:2.4,d:'Accurate and reliable. About 5 shots a second.'},
+  pistol:{n:'PISTOL',cd:.22,dmg:1.5,spread:.015,rec:.7,kick:.014,kickYaw:.006,mag:12,reserve:72,reload:1.5,d:'Fast, accurate sidearm. Semi-auto.',lock:'Locked. Buy it in the Gun Shop (main menu).'},
+  sniper:{n:'SNIPER RIFLE',cd:1.1,dmg:6,spread:.14,rec:2.4,kick:.045,kickYaw:.01,mag:5,reserve:25,reload:2.8,d:'One shot drops most enemies. Hold right-click for a high-zoom scope.',lock:'Locked. Buy it in the Gun Shop (main menu).'},
+  mini:{n:'MINIGUN',cd:.055,dmg:.45,spread:.09,spin:.35,auto:1,mag:120,reserve:480,reload:4.5,heat:1,heatPerShot:.045,kick:.003,kickYaw:.003,d:'Six-barrel firepower with a 120-round belt. Starts with five belts and must cool after sustained fire.',lock:'Locked. Defeat the boss to unlock.'},
+  ray:{n:'RAY GUN',cd:.13,dmg:1.6,spread:.025,auto:1,rec:.5,kick:.007,kickYaw:.003,splash:3,ray:1,mag:24,reserve:96,reload:1.5,d:'Experimental plasma weapon. Rapid fire with splash damage.',lock:'Locked. Costs $1000 in the Gun Shop.'},
  baton:{n:'STUN BATON',cd:.4,dmg:3,melee:1,range:3.4,rec:3,d:'Melee. Short reach, hits hard and swats incoming bolts out of the air.',lock:'Locked. Dropped by The Warden.'},
-  rogue:{n:'ROGUE GUN',cd:.75,dmg:3,spread:.03,rec:1.6,boom:5,d:'Explosive rounds that detonate on impact with a wide blast.',lock:'Locked. Dropped by The Bombardier.'},
+  rogue:{n:'ROGUE GUN',cd:.75,dmg:3,spread:.03,rec:1.6,kick:.025,kickYaw:.008,boom:5,d:'Explosive rounds that detonate on impact with a wide blast.',lock:'Locked. Dropped by The Bombardier.'},
   knife:{n:'COMBAT KNIFE',cd:.32,dmg:3.2,melee:1,range:3.2,rec:2,d:'Fast close-quarters blade.'},katana:{n:'KATANA',cd:.85,dmg:7,melee:1,range:4.2,rec:3,d:'Long reach and heavy cutting damage.'},axe:{n:'BREACHING AXE',cd:1.05,dmg:10,melee:1,range:3.1,rec:4,d:'Slow, devastating swing.'},hammer:{n:'SLEDGE HAMMER',cd:1.2,dmg:13,melee:1,range:2.8,rec:5,d:'Massive impact at very short range.'},machete:{n:'MACHETE',cd:.62,dmg:5.5,melee:1,range:3.7,rec:2.8,d:'Rugged blade with a wide arc.'},taser:{n:'TACTICAL TASER',cd:.9,dmg:.8,melee:1,stun:1,stunTime:1.8,range:2.5,rec:2.2,d:'Low damage stun gun. Briefly disables enemies at close range.'},saber:{n:'ENERGY SWORD',cd:.55,dmg:6.5,melee:1,range:4,rec:2.5,d:'Twin swept energy blades.'},crowbar:{n:'CROWBAR',cd:.9,dmg:8,melee:1,range:3.2,rec:3.5,d:'Heavy improvised weapon.'},spear:{n:'TACTICAL SPEAR',cd:1,dmg:9,melee:1,range:5,rec:3.8,d:'Longest reach of the melee arsenal.'},chainsaw:{n:'CHAINSAW',cd:.16,dmg:1.1,melee:1,range:2.7,rec:1.2,auto:1,d:'Rapid low-range damage while held.'},shield:{n:'RIOT SHIELD',cd:1.1,dmg:4,melee:1,range:2.4,rec:4,d:'Heavy bash with defensive mass.'}};
-let weapon='rifle',equippedGun='rifle',equippedMelee='knife',spin=0,wopen=false,reloadT=0,heat=0,infiniteAmmo=false,noReload=false;const ammo={};const meleeOrder=['knife','taser','machete','crowbar','katana','spear','axe','hammer','saber','chainsaw','shield'],meleeAt=[0,3,6,10,15,21,28,36,45,55,66];const owned={rifle:1,mini:0,pistol:0,sniper:0,ray:0,baton:0,rogue:0,knife:1,katana:0,axe:0,hammer:0,machete:0,taser:0,saber:0,crowbar:0,spear:0,chainsaw:0,shield:0};
+let weapon='rifle',equippedGun='rifle',equippedMelee='knife',spin=0,wopen=false,reloadT=0,heat=0,overheated=false,infiniteAmmo=false,noReload=false;const ammo={};const meleeOrder=['knife','taser','machete','crowbar','katana','spear','axe','hammer','saber','chainsaw','shield'],meleeAt=[0,3,6,10,15,21,28,36,45,55,66];const owned={rifle:1,mini:0,pistol:0,sniper:0,ray:0,baton:0,rogue:0,knife:1,katana:0,axe:0,hammer:0,machete:0,taser:0,saber:0,crowbar:0,spear:0,chainsaw:0,shield:0};
 function unlockMelee(){for(let i=1;i<meleeOrder.length;i++){const k=meleeOrder[i];if(!owned[k]&&kills>=meleeAt[i]){owned[k]=1;toast(WP[k].n+' UNLOCKED');if(i===1)equippedMelee=k;saveGame()}}}
 for(const k in WP)if(WP[k].mag)ammo[k]={mag:WP[k].mag,reserve:WP[k].reserve};
 function cancelReload(){reloadT=0}
@@ -1142,9 +1143,9 @@ let bossLv=[0,0,0];
 try{const a=JSON.parse(localStorage.getItem('vfpsBossLv')||'null');if(Array.isArray(a))bossLv=[0,1,2].map(i=>Math.min(10,Math.max(0,a[i]|0)))}catch(e){}
 function saveBossLv(){try{localStorage.setItem('vfpsBossLv',JSON.stringify(bossLv))}catch(e){}}
 const BT=[
- {name:'THE DON',sc:1.9,hp:160,cycs:[['slam','volley','line','slam','volley'],['line','slam','slam','volley','beam'],['rain','beam','slam','volley','line','ring']]},
- {name:'THE WARDEN',sc:2.15,hp:220,cycs:[['ring','beam','volley','summon','beam'],['ring','beam','summon','volley','rain'],['beam','ring','rain','summon','slam']]},
- {name:'THE BOMBARDIER',sc:1.8,hp:190,cycs:[['rain','volley','rain','slam','beam'],['rain','beam','volley','ring','slam'],['rain','rain','beam','summon','slam','volley']]}];
+ {name:'THE DON',sc:1.9,hp:160,cycs:[['slam','volley','line','cross','slam','volley'],['line','slam','cross','volley','beam'],['rain','beam','slam','volley','line','cross','ring']]},
+ {name:'THE WARDEN',sc:2.15,hp:220,cycs:[['ring','beam','volley','cross','summon','beam'],['ring','beam','summon','volley','cross','rain'],['beam','ring','rain','summon','cross','slam']]},
+ {name:'THE BOMBARDIER',sc:1.8,hp:190,cycs:[['rain','volley','cross','rain','slam','beam'],['rain','beam','volley','cross','ring','slam'],['rain','rain','beam','summon','cross','slam','volley']]}];
 const mArmor=TL('#5a626c','#7d8794'),mHelm2=L(0x23272d),mBomb=TL('#6b4a2c','#8a6238'),mHardhat=L(0xd9772a),mOrng=L(0xd9772a);
 function spawnBoss(){
   const sp=bossSpot(p.z-26);if(!sp)return;
@@ -1192,7 +1193,7 @@ function mkMark(type,x,z,y,w){
   fill.scale.set(0,0,0);g.position.set(x,y+.12,z);scene.add(g);return{g,fill,type};
 }
 function dMark(m){m.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});scene.remove(m.g)}
-function clearMark(e){if(e.mark){dMark(e.mark);e.mark=null}if(e.atk&&e.atk.pts)e.atk.pts.forEach(q=>{if(q.mark){dMark(q.mark);q.mark=null}})}
+function clearMark(e){if(e.mark){dMark(e.mark);e.mark=null}if(e.atk&&e.atk.pts)e.atk.pts.forEach(q=>{if(q.mark){dMark(q.mark);q.mark=null}});if(e.atk&&e.atk.marks)e.atk.marks.forEach(m=>m&&dMark(m))}
 function burst(x,y,z,r,col){const m=new THREE.Mesh(new THREE.RingGeometry(.6,1,32),new THREE.MeshBasicMaterial({color:col||0xffd9a0,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,y+.1,z);scene.add(m);fx.push({m,t:0,r})}
 function updateFx(dt){for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;const u=f.t/.45;f.m.scale.setScalar(Math.max(.01,f.r*u));f.m.material.opacity=Math.max(0,.9*(1-u));if(u>=1){scene.remove(f.m);if(!f.sph)f.m.geometry.dispose();f.m.material.dispose();fx.splice(i,1)}}}
 function land(e,Rr,pw){
@@ -1226,10 +1227,12 @@ function atkMarks(e,A){
   else if(t==='ring')e.mark=mkMark('slam',e.x,e.z,e.gy,10);
   else if(t==='beam'){const mk=mkMark('beam',e.x+Math.sin(A.ang)*A.len/2,e.z+Math.cos(A.ang)*A.len/2,e.gy,A.len);mk.g.rotation.y=A.ang;e.mark=mk}
   else if(t==='rain')A.pts.forEach(q=>{q.mark=mkMark('slam',q.x,q.z,q.y,3.4)});
+  else if(t==='cross')A.marks=[mkMark('line',e.x,A.z,A.y,22),mkMark('beam',A.x,e.z,A.y,22)];
 }
 function animMarks(e,dt){
   const A=e.atk;if(!A)return;A.t+=dt;const u=Math.min(1,A.t/A.dur);
   if(A.type==='rain'&&A.pts)A.pts.forEach(q=>q.mark&&q.mark.fill.scale.set(u,u,u));
+  else if(A.type==='cross'&&A.marks)A.marks.forEach((m,i)=>m.fill.scale.set(i?1:u,i?u:1,1));
   else if(e.mark){if(A.type==='slam'||A.type==='ring')e.mark.fill.scale.set(u,u,u);else if(A.type==='beam')e.mark.fill.scale.set(1,u,1);else e.mark.fill.scale.set(u,1,1)}
 }
 function startAtk(e){
@@ -1241,6 +1244,7 @@ function startAtk(e){
   else if(t==='ring'){A.x=e.x;A.z=e.z;A.r=10;A.y=e.gy;A.dur+=.3}
   else if(t==='beam'){const tx=T.x+T.vx*.7,tz=T.z+T.vz*.7;A.ang=Math.atan2(tx-e.x,tz-e.z);A.len=48;A.y=e.gy}
   else if(t==='rain'){A.pts=[];A.dur=1.8/e.sp;for(let i=0;i<4+e.phase;i++){const x=i===0?px:T.x+(Math.random()-.5)*16,z=i===0?pz:T.z+(Math.random()-.5)*16,g=groundAt(x,z,e.gy+1.5),y=g===null?e.gy:g;A.pts.push({x,z,y})}}
+  else if(t==='cross'){A.x=px;A.z=pz;A.dur=Math.max(1.05,A.dur);A.r=1.7}
   else if(t==='summon'){A.dur=1.7;toast('REINFORCEMENTS')}
   atkMarks(e,A);e.atk=A;
   if(net.role==='host'&&net.started&&t!=='volley'&&t!=='summon')bcast({t:'batk',A:{type:t,dur:A.dur,x:A.x,z:A.z,r:A.r,y:A.y,ang:A.ang,len:A.len,pts:A.pts&&A.pts.map(q=>({x:q.x,z:q.z,y:q.y}))}});
@@ -1252,6 +1256,7 @@ function impact(e,A){
   shake=Math.max(shake,.5);if(net.role==='host'&&net.started)bcast({t:'bimp'});
   if(A.type==='slam'){burst(A.x,A.y,A.z,A.r+1,0xffa040);if(Math.hypot(p.x-A.x,p.z-A.z)<A.r&&p.y<A.y+.9)hurtP(Math.round(60*e.dm))}
   else if(A.type==='line'){burst(e.x-5,A.y,A.z,6,0xffa040);burst(e.x+5,A.y,A.z,6,0xffa040);if(Math.abs(p.z-A.z)<1.7&&Math.abs(p.x-e.x)<10&&p.y<A.y+.9)hurtP(Math.round(60*e.dm))}
+  else if(A.type==='cross'){burst(A.x,A.y,A.z,4,0xffa040);const onX=Math.abs(p.z-A.z)<1.6&&Math.abs(p.x-e.x)<11,onZ=Math.abs(p.x-A.x)<1.6&&Math.abs(p.z-e.z)<11;if((onX||onZ)&&p.y<A.y+.9)hurtP(Math.round(42*e.dm))}
   else if(A.type==='ring'){burst(e.x,e.gy,e.z,A.r,0xffa040);if(Math.hypot(p.x-e.x,p.z-e.z)<A.r&&p.y<e.gy+.9)hurtP(Math.round(55*e.dm))}
   else if(A.type==='beam'){const sn=Math.sin(A.ang),cs=Math.cos(A.ang);for(let k=1;k<=4;k++)burst(e.x+sn*A.len*k/5,e.gy,e.z+cs*A.len*k/5,3,0xffa040);
     const dx=p.x-e.x,dz=p.z-e.z,al=dx*sn+dz*cs,ac=dx*cs-dz*sn;if(al>0&&al<A.len&&Math.abs(ac)<1.7&&p.y<e.gy+.9)hurtP(Math.round(55*e.dm))}
@@ -1273,7 +1278,7 @@ function bossDown(){
   kills+=5;
   if(boss&&boss.bi!==undefined){const bi=boss.bi,nm=BT[bi].name;bossLv[bi]=Math.min(10,(bossLv[bi]|0)+1);saveBossLv();const nl=bossLv[bi]+1;setTimeout(()=>toast(nm+' RETURNS STRONGER - LV '+nl),4300)}
   if(boss&&boss.bi===1)spawnDrop('baton',boss.x,boss.gy,boss.z);else if(boss&&boss.bi===2)spawnDrop('rogue',boss.x,boss.gy,boss.z);bossAt=dist+400;bossT=6;
-  if(!owned.mini){owned.mini=1;weapon='mini';spin=0;toast('MINIGUN UNLOCKED');setTimeout(()=>toast('PRESS M TO SWAP GUNS'),1800)}
+  if(!owned.mini){owned.mini=1;ammo.mini.mag=WP.mini.mag;ammo.mini.reserve=WP.mini.reserve;heat=0;overheated=false;weapon='mini';spin=0;toast('MINIGUN UNLOCKED · 5 BELTS');setTimeout(()=>toast('PRESS M TO SWAP GUNS'),1800)}
   else toast('BOSS DEFEATED');
 }
 function bossHud(){if(!boss)return;bfill.style.width=Math.max(0,boss.hp/boss.max*100)+'%';
@@ -1310,6 +1315,7 @@ function updateBoss(dt){
       if(A.type==='volley'){const nS=4+2*e.phase;e.aL.rotation.x=-1.1;if(A.t>.5&&A.fired<nS&&A.t>.5+A.fired*.18/e.sp){if(!smoked(e.x,e.z))bossShot(e);A.fired++}if(A.t>=.8+nS*.18/e.sp)endAtk(e,1.0)}
       else if(A.type==='summon'){e.aL.rotation.x=e.aR.rotation.x=-2.4;if(!A.done&&A.t>.9){A.done=1;summon(e)}if(A.t>=A.dur)endAtk(e,1.2)}
       else if(A.type==='rain'){const u=Math.min(1,A.t/A.dur);A.pts.forEach(q=>q.mark.fill.scale.set(u,u,u));e.aL.rotation.x=e.aR.rotation.x=-2.7*Math.min(1,A.t/.9);if(A.t>=A.dur){impact(e,A);endAtk(e,1.3)}}
+      else if(A.type==='cross'){const u=Math.min(1,A.t/A.dur);A.marks.forEach((m,i)=>m.fill.scale.set(i?1:u,i?u:1,1));e.aL.rotation.x=e.aR.rotation.x=-2.7*Math.min(1,A.t/.9);if(A.t>=A.dur){impact(e,A);endAtk(e,1.5)}}
       else{
         const u=Math.min(1,A.t/A.dur);
         if(A.type==='slam'||A.type==='ring')e.mark.fill.scale.set(u,u,u);else if(A.type==='beam')e.mark.fill.scale.set(1,u,1);else e.mark.fill.scale.set(u,1,1);
@@ -1604,7 +1610,7 @@ function gameOver(){
 function newGame(m){
   mode=m;clearWorld();applyTheme(m);
   for(const k in ammo){ammo[k].mag=WP[k].mag;ammo[k].reserve=owned[k]?WP[k].reserve:0}
-  infiniteAmmo=false;noReload=false;document.getElementById('optInfinite').checked=false;document.getElementById('optNoReload').checked=false;weapon=equippedGun;
+  infiniteAmmo=false;noReload=false;heat=0;overheated=false;document.getElementById('optInfinite').checked=false;document.getElementById('optNoReload').checked=false;weapon=equippedGun;
   kills=0;deaths=0;hp=100;inv=1.5;bossN=0;waveNo=0;waveLeft=0;waveT=3;bossT=3;spawnT=2;time=0;dist=0;overOn=false;firing=false;scoped=false;
   look.yaw=0;look.pitch=0;sliding=false;stunT=-5;
   if(m==='endless'){bossAt=300;reset()}else if(m==='boss'||m==='coop'||m==='dm')buildArena();else buildNight();
@@ -1965,7 +1971,7 @@ function loop(now){
   eye+=((sliding?SLIDE-.2:STAND-.15)-eye)*Math.min(1,14*dt);
   if(grounded&&!sliding)bob+=sp*dt*.7;
   cam.position.set(p.x,p.y+eye+(grounded&&!sliding?Math.sin(bob*2)*.03*Math.min(1,sp/10):0),p.z);
-  cam.rotation.set(look.pitch+shake*.12*Math.sin(now/28)+swy,look.yaw+swx,(sliding?-.07:(keys[KB.right]?-.02:0)+(keys[KB.left]?.02:0))+shake*.25*Math.sin(now/21));
+  cam.rotation.set(clamp(look.pitch+kickPitch,-1.45,1.45)+shake*.12*Math.sin(now/28)+swy,look.yaw+kickYaw+swx,(sliding?-.07:(keys[KB.right]?-.02:0)+(keys[KB.left]?.02:0))+shake*.25*Math.sin(now/21));
   modeFrame(dt,sp,now);
   cam.fov+=((scoped&&SC[weapon].type!=='none'?scopeFov():78+Math.min(24,sp*1.3))-cam.fov)*Math.min(1,(scoped?14:5)*dt);cam.updateProjectionMatrix();
   sky.position.copy(cam.position);gunAnim(dt,sp);bossHud();
