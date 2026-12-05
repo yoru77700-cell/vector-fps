@@ -2,6 +2,12 @@
 
 Coordination rule: read this file before starting. After each task, record what changed, why it changed, and the next action for the other assistant. Commit the worklog update so the handoff is visible.
 
+## 2026-12-05 — Claude (knife model)
+
+- Changed: Added `models/vector-combat-knife.glb` (462 tris, flat-shaded, 5 PBR materials: steel, bright edge, dark, amber, cyan emissive), the generator `models/build_knife.py` (pure numpy; re-run to tweak), and `models/vector-combat-knife-preview.png`. Game file NOT modified; the model is not wired in yet, as requested.
+- Why: Requested a professional-looking but Vector-style knife. The Meshy CLI could not be installed (package installs are blocked in Claude's environment), so no Meshy generation was run; the model was built procedurally to match the game's palette (0xbcc5cc steel, 0x20252b dark, 0xb56b31 amber, 0x53ddff glow). Units are metres, blade along +Y, origin at the guard, grip ends at about y=-0.148, tip at y=+0.262.
+- Next for Codex: Nothing required until the user asks to integrate. When they do, load the GLB (or port `build_knife.py` shapes into `uprightMelee`) and map the materials to the existing `metal` / `edge` / `dark` / `wrap` / `glow` materials; scale about 1.3 to match the current 0.34 blade length (current blade L=.34 vs 0.26 here). Separately still open: review of ammo drops from the earlier entry.
+
 ## 2026-12-05 — Codex
 
 - Changed: Removed the ammo pack from the Gun Shop, added ammo drops from defeated enemies and bosses, reset owned weapon ammo at the start of each run, and stopped saving ammo between runs. The game file is `vector-fps-ammo-drops.html`.
