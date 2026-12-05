@@ -724,6 +724,63 @@ function uprightMelee(k,v){const g=v.g;while(g.children.length){const o=g.childr
  v.m=mzl(g,0,0,-.55);
 }
 for(const k of ['knife','katana','axe','hammer','machete','taser','saber','crowbar','spear','chainsaw','shield'])uprightMelee(k,VIEWS[k]);
+async function loadCombatKnifeGlb(){
+ const response=await fetch(new URL('models/vector-combat-knife.glb',document.baseURI));
+ if(!response.ok)throw new Error('Knife GLB request failed: '+response.status);
+ const bytes=await response.arrayBuffer(),view=new DataView(bytes);
+ if(view.getUint32(0,true)!==0x46546c67)throw new Error('Invalid GLB header');
+ let offset=12,json=null,binaryOffset=-1,binaryLength=0;
+ while(offset+8<=bytes.byteLength){
+  const length=view.getUint32(offset,true),type=view.getUint32(offset+4,true),start=offset+8;
+  if(start+length>bytes.byteLength)throw new Error('Truncated GLB chunk');
+  if(type===0x4e4f534a)json=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,start,length)).trim());
+  else if(type===0x004e4942){binaryOffset=start;binaryLength=length}
+  offset=start+length;
+ }
+ if(!json||binaryOffset<0)throw new Error('GLB is missing JSON or binary data');
+ const bufferViews=json.bufferViews||[],accessors=json.accessors||[];
+ const readAccessor=(index,components,indices=false)=>{
+  const a=accessors[index],bv=bufferViews[a.bufferView],size=indices?(a.componentType===5123?2:4):4,stride=bv.byteStride||components*size;
+  const start=binaryOffset+(bv.byteOffset||0)+(a.byteOffset||0),count=a.count,out=indices?new (a.componentType===5123?Uint16Array:Uint32Array)(count):new Float32Array(count*components);
+  if(start+(count?((count-1)*stride+components*size):0)>binaryOffset+binaryLength)throw new Error('GLB accessor exceeds its binary buffer');
+  for(let row=0;row<count;row++)for(let col=0;col<components;col++){
+   const at=start+row*stride+col*size;
+   if(indices)out[row]=size===2?view.getUint16(at,true):view.getUint32(at,true);
+   else out[row*components+col]=view.getFloat32(at,true);
+  }
+  return out;
+ };
+ const materialFor=name=>{
+  const palette={
+   steel:{color:0xbcc5cc,metalness:.8,roughness:.35},
+   edge:{color:0xe3e8eb,metalness:.85,roughness:.22},
+   dark:{color:0x20252b,metalness:.25,roughness:.7},
+   amber:{color:0xb56b31,metalness:.1,roughness:.6},
+   glow:{color:0x53ddff,emissive:0x53ddff,metalness:0,roughness:.4}
+  },p=palette[name]||palette.steel;
+  return new THREE.MeshStandardMaterial(p);
+ };
+ const root=new THREE.Group();root.name='VectorCombatKnife';
+ for(const meshDef of json.meshes||[])for(const primitive of meshDef.primitives||[]){
+  const a=primitive.attributes||{},geometry=new THREE.BufferGeometry();
+  if(a.POSITION===undefined)continue;
+  geometry.setAttribute('position',new THREE.BufferAttribute(readAccessor(a.POSITION,3),3));
+  if(a.NORMAL!==undefined)geometry.setAttribute('normal',new THREE.BufferAttribute(readAccessor(a.NORMAL,3),3));
+  if(a.TEXCOORD_0!==undefined)geometry.setAttribute('uv',new THREE.BufferAttribute(readAccessor(a.TEXCOORD_0,2),2));
+  if(primitive.indices!==undefined)geometry.setIndex(new THREE.BufferAttribute(readAccessor(primitive.indices,1,true),1));
+  if(!geometry.getAttribute('normal'))geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  const matDef=(json.materials||[])[primitive.material]||{name:'steel'};
+  const mesh=new THREE.Mesh(geometry,materialFor(matDef.name));mesh.name=meshDef.name||matDef.name||'KnifePart';root.add(mesh);
+ }
+ if(!root.children.length)throw new Error('GLB contains no renderable meshes');
+ root.scale.setScalar(1.3);
+ root.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
+ const weaponView=VIEWS.knife;
+ weaponView.g.children.forEach(child=>{if(child!==weaponView.m)child.visible=false});
+ weaponView.g.add(root);
+}
+loadCombatKnifeGlb().catch(err=>console.warn('Combat knife GLB unavailable; using built-in fallback.',err));
 function psTex(a,b){const c=document.createElement("canvas");c.width=c.height=16;const g=c.getContext("2d");g.fillStyle=a;g.fillRect(0,0,16,16);
   for(let i=0;i<45;i++){g.fillStyle=Math.random()<.5?b:"#0003";g.fillRect(Math.random()*16|0,Math.random()*16|0,1+(Math.random()*2|0),1)}
   const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.NearestFilter;return t}

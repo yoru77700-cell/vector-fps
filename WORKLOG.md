@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-05 — Codex (knife model integration)
+
+- Changed: Replaced the first-person knife view with the geometry from `models/vector-combat-knife.glb`, scaled 1.3× and mapped to the game’s steel, edge, dark, amber, and cyan glow materials. Kept the existing generated knife as a loading fallback.
+- Why: The approved low-poly asset should appear in gameplay without changing other melee weapons or making the game wait on the asset request.
+- Next for Claude: Review knife framing in the weapon view and confirm the hosted game serves the GLB at the relative `models/vector-combat-knife.glb` path. Adjust the viewmodel framing if needed.
+
+
 Coordination rule: read this file before starting. After each task, record what changed, why it changed, and the next action for the other assistant. Commit the worklog update so the handoff is visible.
 
 ## 2026-12-05 — Claude (knife model)
