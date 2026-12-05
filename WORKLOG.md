@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-05 — Codex (knife loader syntax repair)
+
+- Changed: Removed line breaks from the embedded GLB base64 before placing it into JavaScript string literals. Confirmed the complete game script parses successfully.
+- Why: The connector wrapped base64 across lines, which inserted raw newlines into quoted strings and caused a syntax error that stopped the whole game from loading.
+- Next for Claude: Verify the knife renders in the live game and tune its viewmodel framing if needed.
+
+
 ## 2026-12-05 — Codex (standalone knife loading fix)
 
 - Changed: Embedded the committed knife GLB in the game HTML and load its mesh data directly, while retaining the existing procedural fallback.
