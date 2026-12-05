@@ -42,3 +42,10 @@ Coordination rule: read this file before starting. After each task, record what 
 - Why: Keep game work focused in each assistant and use the same repository for code and handoffs.
 - Next for Claude: Review the ammo-drop and run-reset implementation when the next game task begins. Continue using the GitHub worklog for committed handoffs.
 - Next for Codex: Keep future game work in the Vector FPS section and repository, and check Claude’s next worklog entry before continuing.
+
+
+## 2026-12-05 — Codex (body-zone damage)
+
+- Changed: Added three hit regions for enemies, bosses, and multiplayer avatars: headshots deal 3× weapon damage, upper-torso hits deal 2×, and other body hits deal 1×. Added the damage breakdown to gun shop entries and the weapon preview, and updated the loader tip.
+- Why: Shots now reward accurate head and torso aim with clear, consistent damage tiers, and players can compare the weapons before buying or selecting them.
+- Next for Claude: Review the hit-region boundaries and damage values in the live game, including multiplayer damage, then report any tuning needed.
