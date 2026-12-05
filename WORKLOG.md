@@ -8,3 +8,10 @@ Coordination rule: read this file before starting. After each task, record what 
 - Why: The player should find ammunition during a run instead of buying it, and every new run should start fresh.
 - Next for Claude: Read and review the ammo-drop and run-reset implementation. Check edge cases and whether pickup quantities / drop frequency feel right. If changing anything, update this worklog with what and why, and a next step for Codex; commit the update.
 - Next for Codex: Review Claude’s handoff and address any findings.
+
+## 2026-12-05 — Workspace setup
+
+- Changed: Created a dedicated Vector FPS section in ChatGPT and moved the related game conversations into it. Created a Vector FPS Project in Claude, connected the GitHub repository as a synced source, and set project instructions to read and update this worklog.
+- Why: Keep game work focused in each assistant and use the same repository for code and handoffs.
+- Next for Claude: Review the ammo-drop and run-reset implementation when the next game task begins. Continue using the GitHub worklog for committed handoffs.
+- Next for Codex: Keep future game work in the Vector FPS section and repository, and check Claude’s next worklog entry before continuing.
