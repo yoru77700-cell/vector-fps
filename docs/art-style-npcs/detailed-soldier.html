@@ -6,7 +6,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x171629);scene.f
 const camera=new THREE.PerspectiveCamera(30,1,.1,100);camera.position.set(3.9,3.15,8.4);camera.lookAt(0,1.35,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1.5);renderer.setSize(1024,1024,false);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 const mat=(c,r=.6,m=.3,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:e?1.7:0,flatShading:false});
-const M={fabric:mat(0x26385c,.78,.28),fabricHi:mat(0x43649a,.62,.35),armor:mat(0x56688f,.34,.72),armorHi:mat(0x7185ad,.28,.78),steel:mat(0xbcc5cc,.24,.85),edge:mat(0xe3e8eb,.2,.9),dark:mat(0x151923,.75,.4),black:mat(0x0d1119,.9,.18),skin:mat(0xc9a283,.76,.08),visor:mat(0xff1408,.2,.08,0xff1408),cyan:mat(0x18d8ff,.22,.1,0x18d8ff),amber:mat(0xb56b31,.58,.12),rubber:mat(0x20252b,.93,.1),glass:mat(0x102235,.15,.25,0x083d66),strap:mat(0x121c31,.9,.25)};
+const M={fabric:mat(0x3f493b,.84,.2),fabricHi:mat(0x59634d,.72,.24),armor:mat(0x4d5146,.48,.55),armorHi:mat(0x747665,.38,.62),steel:mat(0xaeb2a6,.34,.72),edge:mat(0xc8c8bb,.3,.78),dark:mat(0x20231f,.78,.3),black:mat(0x111411,.94,.12),skin:mat(0xc9a283,.76,.08),visor:mat(0x9b3026,.42,.12),cyan:mat(0x8c967e,.55,.18),amber:mat(0x795c36,.7,.12),rubber:mat(0x1a1d19,.95,.08),glass:mat(0x1e2a26,.3,.2),strap:mat(0x252b20,.92,.18)};
 const root=new THREE.Group();root.position.y=.03;scene.add(root);
 function box(p,x,y,z,w,h,d,m,rz=0,rx=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.castShadow=o.receiveShadow=true;p.add(o);return o}
 function cyl(p,x,y,z,r,h,m,seg=10,rx=0,rz=0){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.castShadow=o.receiveShadow=true;p.add(o);return o}
@@ -35,7 +35,7 @@ const gun=new THREE.Group();gun.position.set(.62,.92,-.05);gun.rotation.y=-.2;gu
 // small decals, bolts and warning stripes
 for(const x of[-.2,.2]){cyl(root,x,1.6,.34,.018,.025,M.edge,8,Math.PI/2);box(root,x,1.7,.35,.08,.025,.015,M.amber)}
 // rooftop pedestal, lights and shadows
-const slab=box(scene,0,-.9,0,7,.18,5.8,mat(0x24283a,.95,0));slab.receiveShadow=true;const ring=new THREE.Mesh(new THREE.RingGeometry(2,3.2,40),new THREE.MeshBasicMaterial({color:0x18d8ff,transparent:true,opacity:.15,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=-.8;scene.add(ring);
-scene.add(new THREE.HemisphereLight(0xd9cfff,0x17141d,1.75));const key=new THREE.DirectionalLight(0xffb68b,3.4);key.position.set(-4,7,5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);const rim=new THREE.PointLight(0x18d8ff,2.4,10);rim.position.set(2,2.5,2);scene.add(rim);
+const slab=box(scene,0,-.9,0,7,.18,5.8,mat(0x24283a,.95,0));slab.receiveShadow=true;const ring=new THREE.Mesh(new THREE.RingGeometry(2,3.2,40),new THREE.MeshBasicMaterial({color:0x6d7862,transparent:true,opacity:.09,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=-.8;scene.add(ring);
+scene.add(new THREE.HemisphereLight(0xd9cfff,0x17141d,1.75));const key=new THREE.DirectionalLight(0xffb68b,3.4);key.position.set(-4,7,5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);const rim=new THREE.PointLight(0x817b62,.8,10);rim.position.set(2,2.5,2);scene.add(rim);
 renderer.render(scene,camera);window.__ready=true;
 </script></body></html>

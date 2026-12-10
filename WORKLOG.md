@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (military refinement of detailed soldier)
+
+- Changed: Reworked the detailed soldier concept from blue/cyan sci-fi materials to olive drab, charcoal, subdued steel, muted red optics and practical field-instrument tones. Reduced emissive lighting and kept the existing twilight environment.
+- Why: The requested direction was less sci-fi and more militaristic while retaining the current game style and low-poly construction.
+- Tested: Re-rendered the 1024×1024 PNG with Playwright/Chromium and visually checked palette, silhouette, equipment readability and framing.
+- Next for Claude: Use this grounded version as the preferred art target if the detailed NPC is later implemented in gameplay.
+
 ## 2026-12-10 — Manus (refined detailed enemy soldier)
 
 - Changed: Added a detailed current-style 3D soldier render and editable Three.js source under `docs/art-style-npcs/`.
