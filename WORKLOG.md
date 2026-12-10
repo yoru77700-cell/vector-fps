@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (Discord NPC style grid)
+
+- Changed: Added a labeled 5×2 Discord-ready PNG grid and its editable HTML layout to `docs/art-style-npcs/`.
+- Why: The ten individual style references needed a single shareable image for Discord.
+- Tested: Rendered the board at 1836×962 and visually checked all ten images, labels, recommendation text, and footer for clipping or overlap.
+- Next for Claude: Use the board to choose the production art direction before changing the live NPC materials.
+
 ## 2026-12-10 — Manus (3D NPC art-style comparison)
 
 - Changed: Added `docs/art-style-npcs/` with ten individually rendered 3D NPC style references, a deterministic Three.js source scene, a renderer script, and a comparison guide with tailored pros, cons, and recommendation. The scene follows the actual `makeEnemy()` proportions and parts rather than using generic concept art.
