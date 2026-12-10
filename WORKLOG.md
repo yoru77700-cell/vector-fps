@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (air control and gap encounters)
+
+- Changed: Increased airborne steering acceleration from 9 to 14 while keeping jump gravity and height controlled. In endless mode, about 62% of enemy spawns now select an upcoming roof 32–100m ahead and place the enemy near its leading edge, with the active enemy cap raised from five to six.
+- Why: A live probe of the previous build reached about 38m, then repeatedly stalled at the first demanding gap with timed jumps; wider gaps felt meaningful but needed more midair correction. Enemies previously spawned 78–128m ahead, so they did not create pressure during the jump approach.
+- Tested: Live deployed build reached the first gap sequence without page errors; updated local build passes syntax, keyboard/mouse regression, controller regression, and CRLF-aware diff checks.
+- Next for Claude: Play the new live build with a weapon equipped and confirm gap-edge enemies create fair combat pressure rather than unavoidable hits.
+
 ## 2026-12-10 — Manus (rooftop physics and traversal)
 
 - Changed: Reduced slide friction so slides preserve momentum, added limited steering during slides, extended slide duration slightly, and increased jump impulse. Widened procedural building gaps from roughly 0–3.5m to 6.5–11m and increased roof-height variation to make jumps and combat positioning matter more.

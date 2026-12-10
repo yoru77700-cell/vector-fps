@@ -923,7 +923,7 @@ function step(dt){
     if(wl>0){const steer=Math.min(1,3.5*dt),tgt=Math.max(sp,top+1.5);p.vx+=(wx*tgt-p.vx)*steer;p.vz+=(wz*tgt-p.vz)*steer;}
     if((slideT<=0||sp<2.5)&&!hit(STAND))sliding=false;
   }else if(wl>0){
-    const acc=grounded?45:9,sp=Math.hypot(p.vx,p.vz),tgt=Math.max(top,Math.min(sp,top+6)),k=Math.min(1,acc*dt/tgt*1.6);
+    const acc=grounded?45:14,sp=Math.hypot(p.vx,p.vz),tgt=Math.max(top,Math.min(sp,top+6)),k=Math.min(1,acc*dt/tgt*1.6);
     p.vx+=(wx*tgt-p.vx)*k;p.vz+=(wz*tgt-p.vz)*k;
   }else if(grounded){const k=Math.max(0,1-9*dt);p.vx*=k;p.vz*=k}
   if(jumpBuf>0&&coyote>0&&!st){p.vy=7.9;grounded=false;coyote=0;jumpBuf=0;if(sliding&&!hit(STAND))sliding=false}
@@ -1405,7 +1405,17 @@ function enemySpawnClear(x,z,min=22){return Math.hypot(x-p.x,z-p.z)>=34&&!enemie
 function spawnEnemy(){
   if(mode==='night'){for(let i=0;i<16;i++){const a=Math.random()*6.283,r=44+Math.random()*20,x=clamp(p.x+Math.cos(a)*r,-140,140),z=clamp(p.z+Math.sin(a)*r,-140,140);if(enemySpawnClear(x,z,24))return makeEnemy(x,z,0,Math.random()<Math.min(.5,.08+.04*waveNo))}return}
   if(arena())return;
-  for(let i=0;i<14;i++){const z=p.z-(78+Math.random()*50);let bd=null;for(const b of boxes)if(b.own&&z>b.z1+3&&z<b.z2-3){bd=b;break}if(!bd)continue;const x=clamp((bd.x1+bd.x2)/2+(Math.random()-.5)*Math.min(10,bd.x2-bd.x1-6),bd.x1+3,bd.x2-3);if(enemySpawnClear(x,z,24))return makeEnemy(x,z,bd.y2)}
+  for(let i=0;i<14;i++){
+    let bd=null,z;
+    if(Math.random()<.62){
+      const roofs=boxes.filter(b=>b.own&&b.z2<p.z-32&&b.z2>p.z-100);
+      if(roofs.length){bd=roofs[Math.random()*roofs.length|0];z=bd.z2-3.5}
+    }
+    if(!bd){z=p.z-(58+Math.random()*56);for(const b of boxes)if(b.own&&z>b.z1+3&&z<b.z2-3){bd=b;break}}
+    if(!bd)continue;
+    const x=clamp((bd.x1+bd.x2)/2+(Math.random()-.5)*Math.min(10,bd.x2-bd.x1-6),bd.x1+3,bd.x2-3);
+    if(enemySpawnClear(x,z,24))return makeEnemy(x,z,bd.y2)
+  }
 }
 function makeEnemy(x,z,y,forceMini){
   const pool=npcWeaponPool(),fallback='rifle',weaponId=forceMini&&pool.includes('mini')?'mini':(pool.length?pool[Math.random()*pool.length|0]:fallback),mini=weaponId==='mini',uni=mini?mHv:mMgU;
@@ -1490,7 +1500,7 @@ function updateCombat(dt){
   fireCd-=dt;if(firing&&W.auto&&fireCd<=0&&stunT<=0&&reloadT<=0&&(!W.spin||spin>=1)&&(!W.heat||(!overheated&&heat<1))){shoot();fireCd=W.cd*(scoped&&SC[weapon].adsCd||1)}
   updateBolts(dt);updateBoss(dt);updateFx(dt);updateNades(dt);updateSmoke(dt);updateCoins(dt);updateSparks(dt);updatePops(dt);updateDrops(dt);updateAmmoDrops(dt);
   for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.t-=dt;if(t.t<=0){scene.remove(t.l);tracers.splice(i,1)}}
-  if(mode==='night')nightWaves(dt);if(mode==='boss'||(mode==='coop'&&net.role==='host'))bossRush(dt);if(mode==='endless')spawnT-=dt;if(mode==='endless'&&!boss&&dist>=bossAt)spawnBoss();if(mode==='endless'&&spawnT<=0&&enemies.length<5&&!boss){spawnEnemy();spawnT=Math.max(2.7,5.8-dist/360)*(.85+Math.random()*.5)}
+  if(mode==='night')nightWaves(dt);if(mode==='boss'||(mode==='coop'&&net.role==='host'))bossRush(dt);if(mode==='endless')spawnT-=dt;if(mode==='endless'&&!boss&&dist>=bossAt)spawnBoss();if(mode==='endless'&&spawnT<=0&&enemies.length<6&&!boss){spawnEnemy();spawnT=Math.max(2.7,5.8-dist/360)*(.85+Math.random()*.5)}
   for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];
     if(e.hitT>0){e.hitT-=dt;if(e.hitT<=0)e.parts.forEach(o=>o.material=o.userData.m)}
     if(e.dead){e.dead+=dt;ENFX.die(e,dt);if(e.dead>1.6){scene.remove(e.g);enemies.splice(i,1)}continue}
