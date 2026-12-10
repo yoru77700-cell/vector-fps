@@ -6,6 +6,8 @@ Keyboard/mouse, touch, and standard-mapping gamepads (Xbox, PlayStation, Switch 
 
 Fullscreen is available from the main/pause menu on desktop and mobile, with `F` as an in-game shortcut. On phones the game still enters fullscreen automatically when a run starts. The VR menu also has a fullscreen toggle for the desktop mirror; the headset view is always immersive.
 
+Endless rooftop traversal now uses momentum-preserving slides with steering, stronger jumps, wider gaps, and more varied roof heights.
+
 ## Shared handoff
 
 Read [`WORKLOG.md`](WORKLOG.md) before making changes. After each task, add a dated note describing what changed, why, and the next action for the other assistant. Commit the update so the other assistant can see it.

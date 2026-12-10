@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (rooftop physics and traversal)
+
+- Changed: Reduced slide friction so slides preserve momentum, added limited steering during slides, extended slide duration slightly, and increased jump impulse. Widened procedural building gaps from roughly 0–3.5m to 6.5–11m and increased roof-height variation to make jumps and combat positioning matter more.
+- Why: Sliding previously bled off nearly all speed, and adjacent roofs were close enough to walk across without committing to a jump or engaging enemies.
+- Tested: Embedded script syntax check, keyboard/mouse regression, controller regression, and diff whitespace checks all passed with no page errors.
+- Next for Claude: Play a few endless runs on desktop and mobile to tune gap difficulty, especially after checkpoints and at higher distances.
+
 ## 2026-12-10 — Manus (fullscreen option)
 
 - Changed: Added `fsRequest`/`fsExit`/`toggleFullscreen` helpers with `webkit`/`ms` fallbacks and `fullscreenchange` label sync. Added a `FULLSCREEN: ON/OFF` button to the main menu (the same screen is used for the pause menu), an `F` in-game shortcut (ignored if F has been rebound to an action), and fullscreen entries in the VR Options screen and the VR main menu. The VR main menu pairs FULLSCREEN and EXIT VR as half-width buttons so the panel height is unchanged. Mobile auto-fullscreen now goes through the same helper.

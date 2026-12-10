@@ -878,8 +878,8 @@ function buildOne(first){
       const pz=z0-3-Math.random()*(len-6);mk(bx+s*6.8,top+2,pz,.12,4,.12,mP,decor);mk(bx+s*6.8,top+4.08,pz,.2,.2,.2,mBeacon,decor)}
   }
   bn++;cx=bx;
-  cz-=len+3+Math.random()*(3+Math.min(3.5,dist/160)-3);
-  cy+=Math.random()*3.2-2.2;
+  cz-=len+6.5+Math.random()*(3+Math.min(1.5,dist/240));
+  cy+=Math.random()*4.8-3.2;
 }
 function cullList(l,lim,k){for(let i=l.length-1;i>=0;i--){const q=l[i];if((k?q.z:q.z1)>lim){if(q.m){scene.remove(q.m);q.own&&q.m.geometry.dispose()}l.splice(i,1)}}}
 function cull(){if(mode!=='endless')return;const lim=Math.max(p.z,rp.z)+80;cullList(boxes,lim);cullList(decor,lim);cullList(haz,lim);cullList(cps,lim,1)}
@@ -919,13 +919,14 @@ function step(dt){
   jumpBuf-=dt;
   if(slideBuf>0){slideBuf-=dt;if(grounded)startSlide()}
   if(sliding){
-    slideT-=dt;const sp=Math.hypot(p.vx,p.vz),k=Math.max(0,1-1.4*dt);p.vx*=k;p.vz*=k;
+    slideT-=dt;const sp=Math.hypot(p.vx,p.vz),k=Math.max(0,1-.55*dt);p.vx*=k;p.vz*=k;
+    if(wl>0){const steer=Math.min(1,3.5*dt),tgt=Math.max(sp,top+1.5);p.vx+=(wx*tgt-p.vx)*steer;p.vz+=(wz*tgt-p.vz)*steer;}
     if((slideT<=0||sp<2.5)&&!hit(STAND))sliding=false;
   }else if(wl>0){
     const acc=grounded?45:9,sp=Math.hypot(p.vx,p.vz),tgt=Math.max(top,Math.min(sp,top+6)),k=Math.min(1,acc*dt/tgt*1.6);
     p.vx+=(wx*tgt-p.vx)*k;p.vz+=(wz*tgt-p.vz)*k;
   }else if(grounded){const k=Math.max(0,1-9*dt);p.vx*=k;p.vz*=k}
-  if(jumpBuf>0&&coyote>0&&!st){p.vy=7.6;grounded=false;coyote=0;jumpBuf=0;if(sliding&&!hit(STAND))sliding=false}
+  if(jumpBuf>0&&coyote>0&&!st){p.vy=7.9;grounded=false;coyote=0;jumpBuf=0;if(sliding&&!hit(STAND))sliding=false}
   p.vy-=22*dt;
   const H=sliding?SLIDE:STAND;
   p.x+=p.vx*dt;let b=hit(H);
@@ -953,7 +954,7 @@ function startSlide(){
   if(sliding||!grounded||stunT>0)return;
   let sp=Math.hypot(p.vx,p.vz);
   if(sp<5){p.vx=-Math.sin(look.yaw)*7;p.vz=-Math.cos(look.yaw)*7;sp=7}
-  sliding=true;slideT=.9;slideBuf=0;const k=Math.min(1.25,(sp+3)/sp);p.vx*=k;p.vz*=k;
+  sliding=true;slideT=1.05;slideBuf=0;const k=Math.min(1.18,(sp+2.5)/sp);p.vx*=k;p.vz*=k;
 }
 addEventListener("keydown",e=>{
   if(e.repeat)return;keys[e.code]=true;
