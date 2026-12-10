@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (opt-in local device optimization)
+
+- Changed: Added a disabled-by-default Device Optimization control in the in-game Gameplay settings. The full notice identifies the publisher/purpose, explains the local-only coarse capability fields, no transmission/no fingerprinting limits, storage/retention, refusal, withdrawal, deletion, contact route, and production legal-review limitation. An unchecked consent box and explicit “ACCEPT AND SCAN” gate the scan; the scan stores only a minimal graphics profile, affects render quality when Graphics is Auto, and never changes gameplay or input. “DISABLE & RESET” immediately clears consent and profile storage.
+- Why: The device-specific optimization request needed genuine opt-in before execution, a withdrawal path as easy as acceptance, and UK GDPR/ICO-informed transparency without overstating legal certainty.
+- Tested: Embedded script `node --check`, CRLF-aware `git diff --check`, Chromium consent gating/acceptance/reset with no page errors, keyboard/mouse regression, and mocked standard-controller regression; all passed.
+- Next for Claude: Review the notice with the publisher’s current legal/privacy contact details before public production distribution, and manually verify the settings flow on mobile and VR menus.
+
 ## 2026-12-10 — Manus (NPC roof zones)
 
 - Changed: Added per-building roof zones to Endless NPC spawning. Candidate roofs with two active NPCs are excluded, each spawned NPC stores its assigned roof zone, and the existing 24m spawn-separation check remains in place to prevent same-location stacking.

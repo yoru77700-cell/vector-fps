@@ -17,6 +17,8 @@ Endless roof zones now cap active NPC occupancy at two per building top, with sp
 They now also use distinct roles: burst spraying, deliberate fire, melee rushes, and short dodge bursts after taking hits.
 NPC intelligence increases with distance: higher-level NPCs think more frequently, tighten their aim, change tactics based on range and health, can rush at close range, and dodge more reliably after being hit rather than following a fixed role forever.
 
+Device optimization is optional and disabled by default. From the in-game **GAMEPLAY** settings, **VIEW TERMS & ENABLE** opens the full notice before any scan can run. The scan requires an unchecked, affirmative acceptance and then reads only coarse local graphics capabilities (such as WebGL limits, pixel-ratio band, viewport band, coarse pointer/touch availability, and performance-API availability). It does not collect or transmit identifying device fingerprints, renderer strings, user-agent strings, IP addresses, or persistent identifiers. The resulting minimal graphics profile stays in local browser storage and affects render quality only. **DISABLE & RESET** withdraws consent and clears the profile; refusing has no effect on access to the game. The notice is UK GDPR/ICO-informed product wording, not legal advice or a guarantee of compliance; obtain a current privacy review before production distribution.
+
 ## Shared handoff
 
 Read [`WORKLOG.md`](WORKLOG.md) before making changes. After each task, add a dated note describing what changed, why, and the next action for the other assistant. Commit the update so the other assistant can see it.
