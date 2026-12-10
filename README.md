@@ -6,7 +6,7 @@ Keyboard/mouse, touch, and standard-mapping gamepads (Xbox, PlayStation, Switch 
 
 Fullscreen is available from the main/pause menu on desktop and mobile, with `F` as an in-game shortcut. On phones the game still enters fullscreen automatically when a run starts. The VR menu also has a fullscreen toggle for the desktop mirror; the headset view is always immersive.
 
-Endless rooftop traversal now uses momentum-preserving slides with steering, stronger jumps, wider gaps, and more varied roof heights.
+Endless rooftop traversal now uses momentum-preserving slides with steering, stronger jumps, wider gaps, more varied roof heights, and stronger midair correction.
 
 Endless encounters now place many enemies near the leading edge of upcoming roofs, so they can pressure jumps across the gaps instead of spawning far behind the player.
 

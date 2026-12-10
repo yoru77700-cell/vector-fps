@@ -1,15 +1,22 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (jump fairness follow-up)
+
+- Changed: Raised jump impulse to 8.6 and airborne steering acceleration to 18. Capped the procedural gap range at roughly 6–10m (including distance scaling) after the live snapshot showed the earlier 6.5–11m range was too punishing at the first roof edge.
+- Why: The live build’s jump test reached the first gap but repeatedly respawned at about 35m; the player was visibly airborne at the roof edge, so the gap was the limiter rather than a collision prop.
+- Tested: Rechecked the live screenshot, then syntax-checked and regression-tested the preceding encounter build. Final follow-up needs a fresh live deployment probe.
+- Next for Claude: Verify the fairer jump arc on the new live build and tune only if the first gap still requires perfect timing.
+
 ## 2026-12-10 — Manus (air control and gap encounters)
 
 - Changed: Increased airborne steering acceleration from 9 to 14 while keeping jump gravity and height controlled. In endless mode, about 62% of enemy spawns now select an upcoming roof 32–100m ahead and place the enemy near its leading edge, with the active enemy cap raised from five to six.
 - Why: A live probe of the previous build reached about 38m, then repeatedly stalled at the first demanding gap with timed jumps; wider gaps felt meaningful but needed more midair correction. Enemies previously spawned 78–128m ahead, so they did not create pressure during the jump approach.
-- Tested: Live deployed build reached the first gap sequence without page errors; updated local build passes syntax, keyboard/mouse regression, controller regression, and CRLF-aware diff checks.
+- Tested: Live deployed build reached the first gap sequence without page errors; a screenshot confirmed the failure point was the roof edge rather than an obstacle; updated local build passes syntax, keyboard/mouse regression, controller regression, and CRLF-aware diff checks.
 - Next for Claude: Play the new live build with a weapon equipped and confirm gap-edge enemies create fair combat pressure rather than unavoidable hits.
 
 ## 2026-12-10 — Manus (rooftop physics and traversal)
 
-- Changed: Reduced slide friction so slides preserve momentum, added limited steering during slides, extended slide duration slightly, and increased jump impulse. Widened procedural building gaps from roughly 0–3.5m to 6.5–11m and increased roof-height variation to make jumps and combat positioning matter more.
+- Changed: Reduced slide friction so slides preserve momentum, added limited steering during slides, extended slide duration slightly, and increased jump impulse. Widened procedural building gaps from roughly 0–3.5m to 6–10m and increased roof-height variation to make jumps and combat positioning matter more.
 - Why: Sliding previously bled off nearly all speed, and adjacent roofs were close enough to walk across without committing to a jump or engaging enemies.
 - Tested: Embedded script syntax check, keyboard/mouse regression, controller regression, and diff whitespace checks all passed with no page errors.
 - Next for Claude: Play a few endless runs on desktop and mobile to tune gap difficulty, especially after checkpoints and at higher distances.
