@@ -8,7 +8,7 @@ These references use a deterministic Three.js scene built from the same proporti
 
 [Open the detailed current-style enemy soldier render](detailed-soldier.png) · [Open the editable Three.js source](detailed-soldier.html)
 
-This is a more developed hero treatment of the current style. It keeps the game’s existing palette and low-poly silhouette language while adding segmented armor, chest fasteners, tactical pouches, harness straps, gloves, knee and elbow protection, helmet rails, subdued visor hardware, comms, radio antenna, backpack, utility canisters, decals, and a detailed rifle. It is a visual concept asset and does not replace the production NPC yet.
+This is a more developed hero treatment of the current style, revised using the supplied modern tactical-soldier reference as a guide. It keeps the game’s low-poly silhouette language while adding a covered face, dark helmet, ballistic-goggle frame, segmented armor, chest fasteners, tactical pouches, harness straps, gloves, knee and elbow protection, comms, radio antenna, backpack, utility canisters, decals, and a detailed rifle. It is a visual concept asset and does not replace the production NPC yet.
 
 ## The ten options
 

@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (tactical reference-guided soldier)
+
+- Changed: Updated the detailed soldier using the supplied modern tactical-soldier reference as a guide: covered face, dark olive helmet, ballistic-goggle frame, subdued red lenses, charcoal/olive kit and practical field gear. Fixed the previously undefined helmet material that caused bright unintended panels.
+- Why: The requested reference direction was grounded modern military/tactical rather than sci-fi.
+- Tested: Re-rendered the 1024×1024 PNG with Playwright/Chromium and visually checked the covered face, helmet, goggles, armor, equipment, rifle and framing.
+- Next for Claude: Use this reference-guided version as the preferred visual target if implementing a detailed NPC in gameplay.
+
 ## 2026-12-10 — Manus (military refinement of detailed soldier)
 
 - Changed: Reworked the detailed soldier concept from blue/cyan sci-fi materials to olive drab, charcoal, subdued steel, muted red optics and practical field-instrument tones. Reduced emissive lighting and kept the existing twilight environment.
