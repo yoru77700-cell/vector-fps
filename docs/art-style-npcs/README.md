@@ -6,6 +6,10 @@ These references use a deterministic Three.js scene built from the same proporti
 
 ## Refined detailed soldier
 
+[Open the high-detail tactical reference match](detailed-soldier-reference-match.png)
+
+The reference-match version is the preferred tactical target: it uses the supplied guide for the helmet, wraparound goggles, covered face, plate carrier, MOLLE pouches, radio/headset, gloves, knee pads, boots and carbine posture. It is intentionally delivered as a high-detail visual target; the live game still uses its existing low-poly NPC mesh.
+
 [Open the detailed current-style enemy soldier render](detailed-soldier.png) · [Open the editable Three.js source](detailed-soldier.html)
 
 This is a more developed hero treatment of the current style, revised using the supplied modern tactical-soldier reference as a guide. It keeps the game’s low-poly silhouette language while adding a covered face, dark helmet, ballistic-goggle frame, segmented armor, chest fasteners, tactical pouches, harness straps, gloves, knee and elbow protection, comms, radio antenna, backpack, utility canisters, decals, and a detailed rifle. It is a visual concept asset and does not replace the production NPC yet.

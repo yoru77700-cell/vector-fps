@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (high-detail tactical reference match)
+
+- Changed: Added a high-detail reference-guided tactical soldier render based on the supplied modern operator sheet, while retaining the current game’s purple twilight presentation.
+- Why: The prior low-poly concept was not close enough to the reference. This version targets the reference’s actual anchors: high-cut helmet, wraparound goggles, covered face, headset, plate carrier, MOLLE pouches, radio, gloves, knee pads, boots and carbine posture.
+- Tested: Inspected the generated 1664×2496 PNG for full-body framing, equipment completeness, tactical realism, absence of copied watermark/text and reference similarity.
+- Next for Claude: Use `detailed-soldier-reference-match.png` as the visual target if the production NPC is upgraded; keep the existing low-poly gameplay mesh until implementation is explicitly requested.
+
 ## 2026-12-10 — Manus (tactical reference-guided soldier)
 
 - Changed: Updated the detailed soldier using the supplied modern tactical-soldier reference as a guide: covered face, dark olive helmet, ballistic-goggle frame, subdued red lenses, charcoal/olive kit and practical field gear. Fixed the previously undefined helmet material that caused bright unintended panels.
