@@ -16,6 +16,20 @@ This is a more developed hero treatment of the current style, revised using the 
 
 ## The ten options
 
+## NPC intelligence rank set
+
+These five models map directly to the game’s current `level` range of 1–5. They share the same tactical identity but communicate increasing competence through protection, communications, optics, weapon setup and command equipment.
+
+| NPC level | Rank | Intended visual cues | Model |
+|---|---|---|---|
+| 1 | Recruit / basic rifleman | Lightest practical kit, simple carbine and minimal communications | [Open rank 1](rank-1-recruit.png) |
+| 2 | Trained rifleman | Organized plate carrier, red-dot optic, headset and standard pouches | [Open rank 2](rank-2-trained.png) |
+| 3 | Fireteam leader | Shoulder radio, cable, leader tab, magnified optic and extra medical/utility gear | [Open rank 3](rank-3-team-leader.png) |
+| 4 | Specialist / veteran assaulter | Reinforced protection, dual communications, breaching tools and suppressed carbine | [Open rank 4](rank-4-specialist.png) |
+| 5 | Veteran commander / elite operator | Most refined loadout, command radio, medical kit, map pouch and premium optic package | [Open rank 5](rank-5-commander.png) |
+
+The images are visual targets only. They do not yet replace the game’s low-poly runtime NPC mesh or change NPC behavior.
+
 | # | Style | Example | For | Against |
 |---|---|---|---|---|
 | 1 | Current look, refined | [Open render](current.png) | Keeps the purple twilight, fog, red visor, blue armor and existing visual language; no major art rework. | The block-built NPC remains somewhat generic, and the dark body can disappear into the twilight fog. |

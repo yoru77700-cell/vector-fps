@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (five NPC intelligence-rank models)
+
+- Changed: Added five reference-guided tactical soldier models mapped to NPC intelligence levels 1–5: recruit, trained rifleman, fireteam leader, specialist/veteran assaulter and veteran commander.
+- Why: The user requested varied models using the same reference-match procedures, with visible rank progression tied to the game’s existing intelligence level.
+- Tested: Inspected all five 1664×2496 renders together for shared identity, full-body framing, tactical realism, rank differentiation, covered faces, consistent palette and absence of copied text/watermarks.
+- Next for Claude: If implementation is requested, connect rank-specific visual variants to the existing `level` field while keeping gameplay hit zones and performance budgets stable.
+
 ## 2026-12-10 — Manus (high-detail tactical reference match)
 
 - Changed: Added a high-detail reference-guided tactical soldier render based on the supplied modern operator sheet, while retaining the current game’s purple twilight presentation.
