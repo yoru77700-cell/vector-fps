@@ -1412,6 +1412,7 @@ function groundAt(x,z,y){let g=null;for(const b of boxes)if(x>b.x1&&x<b.x2&&z>b.
 function npcWeaponPool(){return ['rifle','pistol','sniper','mini','ray','rogue'].filter(k=>owned[k]&&WP[k]&&!WP[k].melee)}
 function enemySpawnClear(x,z,min=22){return Math.hypot(x-p.x,z-p.z)>=34&&!enemies.some(e=>!e.dead&&Math.hypot(x-e.x,z-e.z)<min)}
 function enemyHome(x,z){for(const b of boxes)if(b.own&&x>b.x1+1&&x<b.x2-1&&z>b.z1+1&&z<b.z2-1)return b;return null}
+function enemyZoneCount(zone){return zone?enemies.filter(e=>!e.dead&&e.zone===zone).length:0}
 function enemyRange(e){return e.mode==='rush'?2.1:e.weapon==='sniper'?32:e.weapon==='ray'?23:e.mini?22:e.weapon==='pistol'?13:17}
 function thinkEnemy(e,d,dt){
   if(e.level<2)return;
@@ -1430,19 +1431,19 @@ function spawnEnemy(){
   for(let i=0;i<14;i++){
     let bd=null,z;
     if(Math.random()<.62){
-      const roofs=boxes.filter(b=>b.own&&b.z2<p.z-32&&b.z2>p.z-100);
+      const roofs=boxes.filter(b=>b.own&&b.z2<p.z-32&&b.z2>p.z-100&&enemyZoneCount(b)<2);
       if(roofs.length){bd=roofs[Math.random()*roofs.length|0];z=bd.z2-3.5}
     }
-    if(!bd){z=p.z-(58+Math.random()*56);for(const b of boxes)if(b.own&&z>b.z1+3&&z<b.z2-3){bd=b;break}}
+    if(!bd){z=p.z-(58+Math.random()*56);for(const b of boxes)if(b.own&&z>b.z1+3&&z<b.z2-3&&enemyZoneCount(b)<2){bd=b;break}}
     if(!bd)continue;
     const x=clamp((bd.x1+bd.x2)/2+(Math.random()-.5)*Math.min(10,bd.x2-bd.x1-6),bd.x1+3,bd.x2-3);
-    if(enemySpawnClear(x,z,24))return makeEnemy(x,z,bd.y2)
+    if(enemySpawnClear(x,z,24))return makeEnemy(x,z,bd.y2,false,bd)
   }
 }
-function makeEnemy(x,z,y,forceMini){
+function makeEnemy(x,z,y,forceMini,zone){
   const pool=npcWeaponPool(),fallback='rifle',meleeRoll=Math.random()<.18,weaponId=meleeRoll?'knife':(forceMini&&pool.includes('mini')?'mini':(pool.length?pool[Math.random()*pool.length|0]:fallback)),mini=weaponId==='mini',uni=mini?mHv:mMgU;
   const melee=weaponId==='knife',style=melee?'melee':mini||weaponId==='ray'||Math.random()<.38?'spray':'deliberate',levelRoll=difficulty==='hard'?.5:difficulty==='normal'?.36:.25,level=clamp(1+Math.floor(dist/120)+(Math.random()<levelRoll?1:0),1,5),baseHp=mini?5:weaponId==='sniper'?4:3,maxHp=baseHp*(1+.08*(level-1));
-  const e={g:new THREE.Group(),hp:maxHp,maxHp,level,melee,style,mode:melee?'rush':style,weapon:weaponId,mini,x,z,y,home:enemyHome(x,z),parts:[],dead:0,wt:Math.random()*9,hitT:0,thinkT:.2+Math.random()*.5,dodgeT:0,dodgeDir:1,sc:1+Math.random()*1.5,flT:0};
+  const home=zone||enemyHome(x,z),e={g:new THREE.Group(),hp:maxHp,maxHp,level,melee,style,mode:melee?'rush':style,weapon:weaponId,mini,x,z,y,zone:home,home,parts:[],dead:0,wt:Math.random()*9,hitT:0,thinkT:.2+Math.random()*.5,dodgeT:0,dodgeDir:1,sc:1+Math.random()*1.5,flT:0};
   const add=(par,x,y,z2,w,h,d,m,zone='body')=>{const o=new THREE.Mesh(rbox(w,h,d,.035),m);o.position.set(x,y,z2);hitAs(o,U,w,h,d);const kind=zone===1?'head':zone,head=kind==='head';o.userData={e,head,zone:kind,m};par.add(o);e.parts.push(o);return o};
   const pv=(x,y)=>{const g=new THREE.Group();g.position.set(x,y,0);e.g.add(g);return g};
   const addC=(par,x,y,z2,rt,rb,h,m,seg,sx,sz,rot,zone='body')=>{const o=new THREE.Mesh(cgeo(rt,rb,seg===6?12:seg,rot),m);o.position.set(x,y,z2);o.scale.set(sx,h,sz);if(seg===6)hitAs(o,cgeo(rt,rb,6,rot));const kind=zone===1?'head':zone,head=kind==='head';o.userData={e,head,zone:kind,m};par.add(o);e.parts.push(o);return o};

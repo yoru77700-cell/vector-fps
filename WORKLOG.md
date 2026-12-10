@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (NPC roof zones)
+
+- Changed: Added per-building roof zones to Endless NPC spawning. Candidate roofs with two active NPCs are excluded, each spawned NPC stores its assigned roof zone, and the existing 24m spawn-separation check remains in place to prevent same-location stacking.
+- Why: NPCs could otherwise select the same building top repeatedly and make encounters feel clustered. The cap keeps each roof readable while allowing up to two coordinated threats.
+- Tested: Embedded script syntax check, CRLF-aware diff check, 10-second Hard Endless spawn smoke test with no page errors, keyboard/mouse regression, and controller regression; all passed.
+- Next for Claude: Play through several roof transitions and confirm two enemies on one roof feel intentional while nearby roofs remain populated when available.
+
 ## 2026-12-10 — Manus (refinement pass: HUD and terminal-state cleanup)
 
 - Changed: Added a stable `#stamina` HUD node and cached its integer percentage updates so the stamina label no longer performs unnecessary DOM writes every frame. Terminal Normal/Hard deaths now explicitly set player life to zero and increment the final death count before showing the overlay.

@@ -13,6 +13,7 @@ Rooftop sections sometimes connect directly, reducing how frequently ledge jumps
 
 Endless encounters now place many enemies near the leading edge of upcoming roofs, so they can pressure jumps across the gaps instead of spawning far behind the player.
 NPCs now lead moving targets with tighter aim, maintain weapon-specific engagement ranges, strafe, retreat when pressured, and stay within their roof boundaries instead of blindly chasing across gaps.
+Endless roof zones now cap active NPC occupancy at two per building top, with spawn spacing still preventing them from stacking in the same location.
 They now also use distinct roles: burst spraying, deliberate fire, melee rushes, and short dodge bursts after taking hits.
 NPC intelligence increases with distance: higher-level NPCs think more frequently, tighten their aim, change tactics based on range and health, can rush at close range, and dodge more reliably after being hit rather than following a fixed role forever.
 
