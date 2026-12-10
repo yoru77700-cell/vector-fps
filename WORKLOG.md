@@ -1,5 +1,13 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (controller support)
+
+- Changed: Added standard-mapping gamepad support to `index.html`: left stick for analog movement (stick magnitude scales speed), right stick for look with a deadzone and aim curve, RT fire, LT scope, A jump, B slide, X reload, Y weapon locker, LB/RB frag/smoke, View medkit, D-pad weapon switching, RS click for sniper zoom, and Start to pause/resume. Added full menu navigation with the D-pad/stick and A/B plus a visible focus ring, controller status/mapping text in Controls, connect/disconnect toasts, and rumble on fire and damage. Pointer lock now falls back cleanly when a controller resumes or closes the weapon locker.
+- Why: The game previously needed keyboard/mouse or touch. A controller should now be able to start a run, play, pause, and browse every menu without touching the keyboard. Keyboard/mouse and touch behavior is unchanged.
+- Tested: Headless Chromium with a mocked standard gamepad — controller-only start, movement, look, jump, slide, scope, fire, reload, frag, smoke, D-pad weapons, weapon locker, pause/resume, menu navigation, and disconnect/reconnect all passed. Keyboard/mouse regression passed; no page errors.
+- Next for Claude: Test with physical Xbox, PlayStation, and Switch Pro controllers in Chrome, Edge, Firefox, and Safari. Confirm trigger thresholds, rumble support, and whether Start resumes cleanly when the browser refuses pointer lock. Tune look sensitivity and rumble strength if needed.
+- Next for Codex: Check that the controller menu focus ring and `padsel` styling look right on the live site, and verify controller input does not conflict with VR controllers on headsets.
+
 ## 2026-12-05 — Codex (knife loader syntax repair)
 
 - Changed: Removed line breaks from the embedded GLB base64 before placing it into JavaScript string literals. Confirmed the complete game script parses successfully.

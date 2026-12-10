@@ -1,6 +1,8 @@
 # Vector FPS
 
-A single-file browser game. Open `vector-fps-ammo-drops.html` in a modern browser to play.
+A single-file browser game. Open `index.html` in a modern browser to play.
+
+Keyboard/mouse, touch, and standard-mapping gamepads (Xbox, PlayStation, Switch Pro) are supported. Controller: left stick move, right stick look, RT fire, LT scope, A jump, B slide, X reload, Y weapon locker, LB frag, RB smoke, View medkit, D-pad switch weapons, RS click sniper zoom, Start pause. Menus work with the D-pad/stick and A/B.
 
 ## Shared handoff
 

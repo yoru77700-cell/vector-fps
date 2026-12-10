@@ -257,6 +257,7 @@ select.mb option{color:#111;background:#fff}
 #vrctl{font-size:13px;opacity:.85;max-width:560px}
 #vrFloat{display:none;position:fixed;left:max(12px,env(safe-area-inset-left,0px));top:calc(64px + env(safe-area-inset-top,0px));z-index:1000;min-width:132px;min-height:44px;padding:10px 16px;border-radius:10px;border:2px solid #7dffb0;background:#0b1020ee;color:#7dffb0;font:800 13px "Courier New",monospace;letter-spacing:.1em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body.play #vrFloat{display:block}
+.padsel{outline:3px solid #ffb866;outline-offset:3px;box-shadow:0 0 18px #ffb86688}
 @media (prefers-reduced-motion:reduce){.mbtn.vr{animation:none}}
 </style></head><body>
 <div id="crt"></div>
@@ -300,7 +301,7 @@ body.play #vrFloat{display:block}
  <div class="scr" id="mShop"><h2>GUN SHOP</h2><div id="shopPanel"></div><button class="mbtn ghost" data-back>BACK</button></div>
  <div class="scr" id="mCtl"><h2>CONTROLS</h2>
   <p id="tctl" style="display:none">Left thumb: move. Right thumb: drag to look. Buttons: JUMP, SLIDE, FIRE, SCOPE, GUN, FRAG, SMOKE and MED.</p>
-  <p id="kctl"></p><div id="ctlPanel"></div>
+  <p id="kctl"></p><p id="pctl">CONTROLLER: connect a gamepad and press any button. Left stick move, right stick look, RT fire, LT scope, A jump, B slide, X reload, Y weapon locker, LB frag, RB smoke, View medkit, D-pad switch weapons, RS click sniper zoom, Start pause.</p><div id="ctlPanel"></div>
   <p>Look sensitivity <input type="range" id="sens" min="0.4" max="3" step="0.1" value="1" style="vertical-align:middle"></p>
   <button class="mbtn ghost" data-back>BACK</button></div>
  <div class="scr" id="mGameplay"><h2>RUN GAMEPLAY</h2><p class="mpnote">These options apply to this run only.</p><label class="kr"><span>Infinite ammo</span><input id="optInfinite" type="checkbox"></label><label class="kr"><span>No reload</span><input id="optNoReload" type="checkbox"></label><button class="mbtn ghost" id="bGameplayBack">BACK TO GAME</button></div>
@@ -909,10 +910,10 @@ function die(){
   requestAnimationFrame(()=>{flashEl.style.transition="opacity .6s";flashEl.style.opacity=0});
 }
 function step(dt){
-  stunT-=dt;inv-=dt;shake=Math.max(0,shake-dt);const st=stunT>0,f=st?0:clamp((keys[KB.fwd]?1:0)-(keys[KB.back]?1:0)-joy.y,-1,1),s=st?0:clamp((keys[KB.right]?1:0)-(keys[KB.left]?1:0)+joy.x,-1,1);
+  stunT-=dt;inv-=dt;shake=Math.max(0,shake-dt);const st=stunT>0,f=st?0:clamp((keys[KB.fwd]?1:0)-(keys[KB.back]?1:0)-joy.y-pad.move.y,-1,1),s=st?0:clamp((keys[KB.right]?1:0)-(keys[KB.left]?1:0)+joy.x+pad.move.x,-1,1);
   const sy=Math.sin(look.yaw),cyw=Math.cos(look.yaw);
-  let wx=-sy*f+cyw*s,wz=-cyw*f-sy*s;const wl=Math.hypot(wx,wz);if(wl>0){wx/=wl;wz/=wl}
-  const top=Math.min(9+time*.12,17)*(scoped&&SC[weapon].slow||1);
+  let wx=-sy*f+cyw*s,wz=-cyw*f-sy*s;const wl=Math.hypot(wx,wz),im=Math.min(1,Math.hypot(f,s));if(wl>0){wx/=wl;wz/=wl}
+  const top=Math.min(9+time*.12,17)*(scoped&&SC[weapon].slow||1)*im;
   if(grounded)coyote=.12;else coyote-=dt;
   jumpBuf-=dt;
   if(slideBuf>0){slideBuf-=dt;if(grounded)startSlide()}
@@ -966,7 +967,7 @@ addEventListener("mousemove",e=>{
 });
 const menu=document.getElementById("menu");
 let noLock=TOUCH,everLocked=false;
-const locked=()=>document.pointerLockElement===renderer.domElement||noLock;
+const locked=()=>document.pointerLockElement===renderer.domElement||noLock||pad.on;
 function enterGame(){
   document.getElementById('over').style.display='none';
   if(TOUCH){try{const d=document.documentElement,r0=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r0&&r0.catch)r0.catch(()=>{})}catch(e){}try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
@@ -974,7 +975,7 @@ function enterGame(){
   menu.style.display="none";
   setTimeout(()=>{
     if(document.pointerLockElement===renderer.domElement)everLocked=true;
-    else if(!everLocked)noLock=true;
+    else if(!everLocked||pad.on)noLock=true;
     else showMenu();
     document.body.style.cursor=noLock&&!TOUCH&&menu.style.display==="none"?"crosshair":"";if(noLock&&!TOUCH&&menu.style.display==="none")toast('MOUSE NEAR EDGES OR ARROW KEYS = LOOK');
   },400);
@@ -1419,13 +1420,14 @@ function updateBolts(dt){
     if(b.t<=0)rm=true;
     if(rm){scene.remove(b.m);bolts.splice(i,1)}}
 }
-function blink(o){GFX.damage=Math.min(1,GFX.damage+o*2.4);flashEl.style.transition="none";flashEl.style.opacity=o;requestAnimationFrame(()=>{flashEl.style.transition="opacity .5s";flashEl.style.opacity=0})}
+function blink(o){padRumble(Math.min(.7,.2+o*1.5),.35,140,true);GFX.damage=Math.min(1,GFX.damage+o*2.4);flashEl.style.transition="none";flashEl.style.opacity=o;requestAnimationFrame(()=>{flashEl.style.transition="opacity .5s";flashEl.style.opacity=0})}
 function hurt(e,d){e.hp-=d;e.hitT=.07;e.parts.forEach(o=>o.material=mFl);const died=e.hp<=0&&!e.dead;if(died){e.dead=.001;kills++}HUDX.dmg(e,d,false);if(died)onKill(e,false)}
 const HIT_MULT={head:3,upper:2,body:1};
 function hitZone(o){return o.userData.zone||(o.userData.head?'head':'body')}
 function damageValue(key,zone){return Number((WP[key].dmg*HIT_MULT[zone]).toFixed(1)).toString()}
 function damagePreview(key){const w=WP[key];if(w.melee)return 'DAMAGE '+damageValue(key,'body')+' · FLAT';if(w.boom)return 'BLAST DAMAGE '+damageValue(key,'body');return 'DAMAGE · HEAD '+damageValue(key,'head')+' · UPPER '+damageValue(key,'upper')+' · REST '+damageValue(key,'body')}
 function shoot(){
+  padRumble(.12,.22,55);
   const WW=WP[weapon],AA=ammo[weapon];if(reloadT>0)return;if(WW.melee){meleeSwing(WW);recoil=WW.rec;flashT=.1;return}if(AA&&AA.mag<=0){if(noReload)AA.mag=WW.mag;else{reload();return}}if(AA&&!infiniteAmmo)AA.mag--;if(WW.heat){heat=Math.min(1,heat+(WW.heatPerShot||.035));if(heat>=1&&!overheated){overheated=true;toast('MINIGUN OVERHEATED')}}
   cam.updateMatrixWorld(true);const sf=scoped?(SC[weapon].adsSpread||0):1;rc.setFromCamera({x:(Math.random()-.5)*WP[weapon].spread*sf,y:(Math.random()-.5)*WP[weapon].spread*sf},cam);rc.far=weapon==="sniper"?220:120;
   const tg=[];enemies.forEach(e=>{if(!e.dead)e.parts.forEach(m=>tg.push(m))});
@@ -1569,7 +1571,7 @@ wm.addEventListener('wheel',e=>{e.preventDefault();const n=performance.now();if(
 addEventListener('keydown',e=>{if(!wopen)return;if(e.code==='ArrowRight'||e.code==='KeyD'){wGo(1)}else if(e.code==='ArrowLeft'||e.code==='KeyA'){wGo(-1)}else if(e.code==='Enter'){e.preventDefault();equipW()}});
 function closeW(){if(!wopen)return;wopen=false;wm.style.display='none';try{const r=renderer.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}
   document.body.style.cursor=noLock&&!TOUCH?'crosshair':'';
-  setTimeout(()=>{if(!wopen&&!noLock&&document.pointerLockElement!==renderer.domElement&&menu.style.display==='none')showMenu()},450)}
+  setTimeout(()=>{if(!wopen&&!noLock&&document.pointerLockElement!==renderer.domElement&&menu.style.display==='none'){if(pad.on){noLock=true;document.body.style.cursor='crosshair'}else showMenu()}},450)}
 addEventListener('keydown',e=>{if(e.code===KB.weapons&&!e.repeat){wopen?closeW():openW()}});
 
 // ===== kills, cash, grenades, smoke, gun shop =====
@@ -1931,7 +1933,7 @@ const KN={fwd:'Move forward',left:'Move left',back:'Move back',right:'Move right
 const kname=c=>({Space:'Space',ShiftLeft:'L-Shift',ShiftRight:'R-Shift',ControlLeft:'L-Ctrl',ControlRight:'R-Ctrl',AltLeft:'L-Alt',AltRight:'R-Alt'})[c]||c.replace(/^Key|^Digit|^Numpad/,'');
 const cp=document.getElementById('ctlPanel');let capt=null;
 function saveKB(){try{localStorage.setItem('vfpsKB',JSON.stringify(KB))}catch(e){}}
-function drawHelp(){const k=kname;document.getElementById('kctl').innerHTML='<kbd>'+k(KB.fwd)+' '+k(KB.left)+' '+k(KB.back)+' '+k(KB.right)+'</kbd> run &nbsp; <kbd>Mouse</kbd> look<br><kbd>1</kbd> gun &nbsp; <kbd>2</kbd> melee &nbsp; <kbd>3</kbd> frag &nbsp; <kbd>4</kbd> smoke &nbsp; <kbd>5</kbd> medkit &nbsp; <kbd>6</kbd> weapon locker<br><kbd>'+k(KB.jump)+'</kbd> jump &nbsp; <kbd>'+k(KB.slide)+'</kbd> slide &nbsp; <kbd>Click</kbd> attack / fire &nbsp; <kbd>R</kbd> reload &nbsp; <kbd>'+k(KB.weapons)+'</kbd> locker'}
+function drawHelp(){const k=kname;document.getElementById('kctl').innerHTML='<kbd>'+k(KB.fwd)+' '+k(KB.left)+' '+k(KB.back)+' '+k(KB.right)+'</kbd> run &nbsp; <kbd>Mouse</kbd> look<br><kbd>1</kbd> gun &nbsp; <kbd>2</kbd> melee &nbsp; <kbd>3</kbd> frag &nbsp; <kbd>4</kbd> smoke &nbsp; <kbd>5</kbd> medkit &nbsp; <kbd>6</kbd> weapon locker<br><kbd>'+k(KB.jump)+'</kbd> jump &nbsp; <kbd>'+k(KB.slide)+'</kbd> slide &nbsp; <kbd>Click</kbd> attack / fire &nbsp; <kbd>R</kbd> reload &nbsp; <kbd>'+k(KB.weapons)+'</kbd> locker<br><kbd>Pad</kbd> left stick move &middot; right stick look &middot; RT fire &middot; LT scope &middot; A jump &middot; B slide &middot; X reload &middot; Y locker &middot; Start pause'}
 function drawCtl(){cp.innerHTML='';
   {const r=document.createElement('div'),s=document.createElement('select');r.className='kr';r.innerHTML='<span>Graphics<br><small>'+(inGame?'Takes effect after a restart':'Reloads the game to apply')+'</small></span>';s.className='mb';
     for(const [v,n] of [['auto','Auto'],['ultra','Ultra'],['high','High'],['perf','Performance']]){const o=document.createElement('option');o.value=v;o.textContent=n;s.appendChild(o)}
@@ -1980,6 +1982,121 @@ if(TOUCH){
     delete tr[t.identifier]}};
   T.addEventListener('touchend',end);T.addEventListener('touchcancel',end);
 }
+
+// ===== controller / gamepad support (standard mapping: Xbox, PlayStation, Switch Pro) =====
+const PAD_GUNS=['rifle','pistol','sniper','mini','ray'];
+const pad={on:false,id:'',gp:null,prev:[],move:{x:0,y:0},look:{x:0,y:0},fire:false,navDir:0,navT:0,rumbleT:0};
+const padDead=(v,d)=>Math.abs(v)<d?0:(v-Math.sign(v)*d)/(1-d);
+function padPress(i){const b=pad.gp&&pad.gp.buttons&&pad.gp.buttons[i];return !!(b&&b.pressed)}
+function padTrigger(i){const b=pad.gp&&pad.gp.buttons&&pad.gp.buttons[i];return b?(b.value||0):0}
+function padRumble(strong,weak,ms,force){
+  if(!pad.on||vrOn)return;
+  const t=performance.now();if(!force&&t-pad.rumbleT<70)return;pad.rumbleT=t;
+  try{const a=pad.gp&&pad.gp.vibrationActuator;if(a&&a.playEffect){const r=a.playEffect('dual-rumble',{duration:ms||80,strongMagnitude:strong,weakMagnitude:weak});if(r&&r.catch)r.catch(()=>{})}}catch(e){}
+}
+function padStatus(){
+  const el=document.getElementById('pctl');if(!el)return;
+  el.textContent=(pad.on?'CONTROLLER CONNECTED'+(pad.id?' ('+pad.id+')':'')+': ':'CONTROLLER: connect a gamepad and press any button. ')+'Left stick move, right stick look, RT fire, LT scope, A jump, B slide, X reload, Y weapon locker, LB frag, RB smoke, View medkit, D-pad switch weapons, RS click sniper zoom, Start pause.';
+}
+function padCycleGun(d){
+  const av=PAD_GUNS.filter(k=>owned[k]);if(av.length<2)return;
+  let i=av.indexOf(weapon);if(i<0)i=0;const n=av[(i+d+av.length)%av.length];
+  if(n!==weapon){weapon=n;cancelReload();spin=0;toast(WP[n].n)}
+}
+const padMenuOpen=()=>getComputedStyle(menu).display!=='none';
+function padMenuRoot(){
+  if(overOn&&getComputedStyle(document.getElementById('over')).display!=='none')return document.getElementById('over');
+  if(padMenuOpen())return [...menu.querySelectorAll('.scr')].find(s=>s.style.display==='flex')||menu;
+  return null;
+}
+function padMenuItems(){
+  const root=padMenuRoot();if(!root)return [];
+  return [...root.querySelectorAll('button,input,select')].filter(el=>{
+    if(el.disabled)return false;
+    if(el.tagName==='INPUT'&&el.type!=='checkbox')return false;
+    return el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';
+  });
+}
+let padSel=null;
+function padSelClear(){if(padSel){padSel.classList.remove('padsel');padSel=null}}
+function padSelShow(el){padSelClear();padSel=el;if(el){el.classList.add('padsel');try{el.scrollIntoView({block:'nearest'})}catch(e){}}}
+function padMenuStep(dx,dy){
+  const items=padMenuItems();if(!items.length){padSelClear();return}
+  let i=items.indexOf(padSel);if(i<0)i=0;else i=(i+((dx<0||dy<0)?-1:1)+items.length)%items.length;
+  padSelShow(items[i]);
+}
+function padMenuFrame(dt){
+  const items=padMenuItems();if(!items.length){padSelClear();return}
+  if(!padSel||!items.includes(padSel))padSelShow(items[0]);
+  const dx=(padPress(15)?1:0)-(padPress(14)?1:0),dy=(padPress(13)?1:0)-(padPress(12)?1:0),dir=dx||dy;
+  if(dir){if(pad.navDir!==dir){pad.navDir=dir;pad.navT=.38;padMenuStep(dx,dy)}else{pad.navT-=dt;if(pad.navT<=0){pad.navT=.13;padMenuStep(dx,dy)}}}else pad.navDir=0;
+}
+function padMenuActivate(){
+  const items=padMenuItems();if(!items.length)return;
+  const el=items.includes(padSel)?padSel:items[0];if(!el)return;
+  if(el.tagName==='INPUT'){el.checked=!el.checked;el.dispatchEvent(new Event('change',{bubbles:true}))}
+  else if(el.tagName==='SELECT'){el.selectedIndex=(el.selectedIndex+1)%el.options.length;el.dispatchEvent(new Event('change',{bubbles:true}))}
+  else el.click();
+  padSelClear();
+}
+function padMenuBack(){
+  if(overOn){document.getElementById('bMenu').click();return}
+  const sc=[...menu.querySelectorAll('.scr')].find(s=>s.style.display==='flex');if(!sc)return;
+  if(sc.id==='mMain'){if(inGame)document.getElementById('bResume').click();return}
+  const b=sc.querySelector('[data-back],#bHostBack,#bJoinBack,#bGameplayBack,#bLeave');
+  if(b)b.click();else showScreen('main');
+}
+function padPoll(dt){
+  if(vrOn)return;
+  let gp=null;
+  try{const gs=navigator.getGamepads?navigator.getGamepads():[];for(const g of gs)if(g&&g.connected){gp=g;break}}catch(e){}
+  if(!gp){
+    if(pad.on){pad.on=false;pad.gp=null;pad.move.x=pad.move.y=pad.look.x=pad.look.y=0;pad.fire=false;firing=false;scoped=false;padStatus();toast('CONTROLLER DISCONNECTED')}
+    return;
+  }
+  pad.gp=gp;pad.id=gp.id||'';
+  if(!pad.on){pad.on=true;toast('CONTROLLER CONNECTED');padStatus()}
+  const prev=pad.prev,press=i=>{const b=gp.buttons&&gp.buttons[i];return !!(b&&b.pressed)},edge=i=>press(i)&&!prev[i],rel=i=>!press(i)&&!!prev[i];
+  pad.prev=(gp.buttons||[]).map(b=>!!(b&&b.pressed));
+  const ax=gp.axes||[],cv=v=>Math.sign(v)*Math.pow(Math.abs(v),1.45);
+  pad.move.x=padDead(ax[0]||0,.18);pad.move.y=padDead(ax[1]||0,.18);
+  pad.look.x=cv(padDead(ax[2]||0,.16));pad.look.y=cv(padDead(ax[3]||0,.16));
+  const wOpen=wopen,menuOpen=padMenuOpen();
+  if(edge(9)){
+    if(wOpen)closeW();
+    else if(!menuOpen&&!overOn){showMenu();firing=false;scoped=false;pad.fire=false;joy.x=0;joy.y=0;try{document.exitPointerLock()}catch(e){}}
+    else if(menuOpen){if(inGame)enterGame();else padMenuActivate()}
+  }
+  if(edge(3)){if(wOpen)closeW();else if(!menuOpen&&!overOn&&inGame)openW()}
+  if(wopen){
+    if(edge(14)||edge(12))wGo(-1);if(edge(15)||edge(13))wGo(1);
+    if(edge(0))equipW();if(edge(1))closeW();
+    return;
+  }
+  if(menuOpen||overOn){padMenuFrame(dt);if(edge(1))padMenuBack();if(edge(0))padMenuActivate();return}
+  padSelClear();
+  if(!inGame)return;
+  if(edge(0))jumpBuf=.15;
+  if(edge(1)){slideBuf=.3;if(grounded)startSlide()}
+  if(edge(2))reload();
+  if(edge(4))throwNade('frag');
+  if(edge(5))throwNade('smoke');
+  if(edge(8))useMed();
+  if(edge(11)&&scoped&&weapon==='sniper')zoomI=1-zoomI;
+  if(edge(12)&&weapon!==equippedGun){weapon=equippedGun;cancelReload();spin=0;toast(WP[weapon].n)}
+  if(edge(13)&&owned[equippedMelee]&&weapon!==equippedMelee){weapon=equippedMelee;cancelReload();spin=0;toast(WP[weapon].n)}
+  if(edge(14))padCycleGun(-1);
+  if(edge(15))padCycleGun(1);
+  const lt=padTrigger(6),rt=padTrigger(7);
+  if(lt>.35)scoped=true;else if(rel(6))scoped=false;
+  if(rt>.35){
+    if(!pad.fire){pad.fire=true;if(!WP[weapon].spin&&fireCd<=0&&stunT<=0){shoot();fireCd=WP[weapon].cd}}
+    firing=true;
+  }else if(pad.fire){pad.fire=false;firing=false}
+}
+addEventListener('gamepadconnected',e=>{pad.gp=e.gamepad;if(!pad.on){pad.on=true;toast('CONTROLLER CONNECTED');padStatus()}});
+addEventListener('gamepaddisconnected',()=>{pad.gp=null;if(pad.on){pad.on=false;pad.move.x=pad.move.y=pad.look.x=pad.look.y=0;pad.fire=false;firing=false;padStatus();toast('CONTROLLER DISCONNECTED')}});
+padStatus();
 
 // ===== per-gun scopes =====
 const SC={
@@ -2186,7 +2303,7 @@ function nightWaves(dt){
 }
 function bossRush(dt){if(!boss){bossT-=dt;if(bossT<=0){bossT=99;spawnBoss()}}}
 function gameOver(){
-  if(overOn)return;overOn=true;$id('bRetry').style.display='';$id('over').querySelector('h2').textContent='YOU DIED';firing=false;scoped=false;
+  if(overOn)return;overOn=true;$id('bRetry').style.display='';$id('over').querySelector('h2').textContent='YOU DIED';firing=false;scoped=false;pad.fire=false;
   document.getElementById('overTxt').innerHTML='You survived <b>'+waveNo+'</b> waves<br>Kills: <b>'+kills+'</b>';
   document.getElementById('over').style.display='flex';try{document.exitPointerLock()}catch(e){}
 }
@@ -2194,7 +2311,7 @@ function newGame(m){
   mode=m;HUDX.reset();CITY.works.length=0;clearWorld();applyTheme(m);
   for(const k in ammo){ammo[k].mag=WP[k].mag;ammo[k].reserve=owned[k]?WP[k].reserve:0}
   infiniteAmmo=false;noReload=false;heat=0;overheated=false;document.getElementById('optInfinite').checked=false;document.getElementById('optNoReload').checked=false;weapon=equippedGun;
-  kills=0;deaths=0;hp=100;inv=1.5;bossN=0;waveNo=0;waveLeft=0;waveT=3;bossT=3;spawnT=2;time=0;dist=0;overOn=false;firing=false;scoped=false;
+  kills=0;deaths=0;hp=100;inv=1.5;bossN=0;waveNo=0;waveLeft=0;waveT=3;bossT=3;spawnT=2;time=0;dist=0;overOn=false;firing=false;scoped=false;pad.fire=false;
   look.yaw=0;look.pitch=0;sliding=false;stunT=-5;
   if(m==='endless'){bossAt=300;reset()}else if(m==='boss'||m==='coop'||m==='dm')batchWorld(buildArena);else batchWorld(buildNight);
   hp=100;
@@ -3429,7 +3546,7 @@ async function vrInit(){
 let last=performance.now(),bob=0;
 function loop(now){
   if(!vrOn)desktopFrame=requestAnimationFrame(loop);
-  const dt=Math.min(.033,(now-last)/1000);last=now;if(vrOn)vrPoll(dt);
+  const dt=Math.min(.033,(now-last)/1000);last=now;if(vrOn)vrPoll(dt);padPoll(dt);
   const live=net.started||(menu.style.display==="none"&&!wopen);
   if(live&&!overOn&&!(TOUCH&&!vrOn&&innerHeight>innerWidth)){{const ns=TOUCH?2:3;for(let i=0;i<ns;i++)step(dt/ns)}if(++fr%90===0)cull();updateCombat(dt)}
   mpFrame(dt,now);
@@ -3437,6 +3554,7 @@ function loop(now){
   const sp=Math.hypot(p.vx,p.vz);
   if(menu.style.display==="none"&&!wopen&&noLock&&!TOUCH&&mpos.x){const nx=mpos.x/innerWidth*2-1,ny=mpos.y/innerHeight*2-1,dz=v=>Math.abs(v)<.15?0:(v-Math.sign(v)*.15)/.85,k=zs()*SENS*dt;look.yaw-=dz(nx)*2.6*k;look.pitch=clamp(look.pitch-dz(ny)*1.8*k,-1.45,1.45)}
   if(menu.style.display==="none"&&!wopen){const al=2*dt,ap=1.5*dt;if(keys.ArrowLeft)look.yaw+=al;if(keys.ArrowRight)look.yaw-=al;if(keys.ArrowUp)look.pitch=clamp(look.pitch+ap,-1.45,1.45);if(keys.ArrowDown)look.pitch=clamp(look.pitch-ap,-1.45,1.45)}
+  if(menu.style.display==="none"&&!wopen&&!overOn&&(pad.look.x||pad.look.y)){const pk=zs()*SENS*dt;look.yaw-=pad.look.x*3.0*pk;look.pitch=clamp(look.pitch-pad.look.y*2.2*pk*(INVY?-1:1),-1.45,1.45)}
   eye+=((sliding?SLIDE-.2:STAND-.15)-eye)*Math.min(1,14*dt);
   if(grounded&&!sliding)bob+=sp*dt*.7;
   if(vrOn){rig.position.set(p.x,p.y+vrYOff(),p.z);rig.rotation.set(0,look.yaw,0)}else{rig.position.set(0,0,0);rig.rotation.set(0,0,0);cam.position.set(p.x,p.y+eye+(grounded&&!sliding?Math.sin(bob*2)*.03*Math.min(1,sp/10):0),p.z);cam.rotation.set(clamp(look.pitch+kickPitch,-1.45,1.45)+shake*.12*Math.sin(now/28)+swy,look.yaw+kickYaw+swx,(sliding?-.07:(keys[KB.right]?-.02:0)+(keys[KB.left]?.02:0))+shake*.25*Math.sin(now/21))}
@@ -3453,7 +3571,7 @@ desktopFrame=requestAnimationFrame(loop);vrInit();
 (async()=>{
   if(window.__vfps){window.__vfps.stage='loading screen';window.__vfps.booted=true}
   const fill=document.getElementById("ldFill"),txt=document.getElementById("ldTxt"),tip=document.getElementById("ldTip"),ld=document.getElementById("loader");
-  const tips=["Jump over crates and vents. Slide under the yellow gas pipes with C.","Anything red sends you back to your last blue checkpoint.","Hold right-click to scope in. Scoped shots are perfectly accurate.","Headshots deal triple damage; upper-body hits deal double.","Heavy gunners spray fast, weak bursts. Keep moving.","Dodge incoming fire by jumping, sliding or sidestepping."];
+  const tips=["Controller ready: left stick moves, right stick looks, RT fires, LT scopes.","Jump over crates and vents. Slide under the yellow gas pipes with C.","Anything red sends you back to your last blue checkpoint.","Hold right-click to scope in. Scoped shots are perfectly accurate.","Headshots deal triple damage; upper-body hits deal double.","Heavy gunners spray fast, weak bursts. Keep moving.","Dodge incoming fire by jumping, sliding or sidestepping."];
   const sleep=ms=>new Promise(r=>setTimeout(r,ms)),frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));
   const steps=[["INITIALIZING CONTROLS",()=>{}],["PREPARING MENU",()=>{}]];
   tip.textContent=tips[Math.random()*tips.length|0];
