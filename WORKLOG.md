@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (complete NPC model contact sheet)
+
+- Changed: Added `docs/art-style-npcs/npc-models-complete-grid.png`, a single 2508×2908 aspect-preserving 5×5 grid containing the 21 unique NPC model/reference renders.
+- Why: The user wanted to see all model images together as one large image.
+- Tested: Verified the PNG dimensions/mode with Pillow and visually inspected the final sheet for clipping, distortion and layout errors.
+- Next: Use this sheet for visual review; the individual source renders remain available for detailed inspection.
+
 ## 2026-12-10 — Manus (combined runtime NPC roster)
 
 - Changed: Connected the British/American uniform families to the production `makeEnemy()` mesh. NPCs now receive a family palette, family trousers, rank-density geometry for intelligence levels 1–5, and role cues for melee, spray/minigun and deliberate-fire behavior.

@@ -1,5 +1,7 @@
 # 3D NPC art-style comparison
 
+[Download the complete NPC model contact sheet](npc-models-complete-grid.png) — 21 unique model/reference renders in one 5×5 aspect-preserving grid.
+
 [Download the Discord-ready 5×2 grid](npc-art-styles-grid.png) · [Open the editable grid layout](grid.html)
 
 These references use a deterministic Three.js scene built from the same proportions and visual parts as `makeEnemy()` in [`index.html`](../../index.html): low-poly legs, armored torso, shoulder spheres, helmet, visor, chest plate, pouches, boots, and the standard rifle silhouette. They are style studies, not a gameplay code change.
