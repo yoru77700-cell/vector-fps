@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (combined runtime NPC roster)
+
+- Changed: Connected the British/American uniform families to the production `makeEnemy()` mesh. NPCs now receive a family palette, family trousers, rank-density geometry for intelligence levels 1–5, and role cues for melee, spray/minigun and deliberate-fire behavior.
+- Why: The user asked to combine the reference-guided tactical ideas into models for the different NPCs rather than keep them only as detached concept images.
+- Tested: `python3 tools/check_game.py`, embedded JavaScript syntax validation and `git diff --check` passed. A Playwright smoke test was attempted but the sandbox has no installed Chromium executable, so no browser-render claim is made.
+- Next: After Chromium is available, visually inspect an encounter with each family/role/level combination and tune palette contrast if any silhouettes blend at rooftop distance.
+
 ## 2026-12-10 — Manus (British/American uniform families)
 
 - Changed: Added British-inspired and American-inspired rank 1/rank 5 uniform variants, using MTP-style camouflage versus ranger-green/coyote kit and stronger distant silhouette differences between light recruit gear and dense command loadouts.

@@ -18,6 +18,23 @@ This is a more developed hero treatment of the current style, revised using the 
 
 ## NPC intelligence rank set
 
+## Combined production NPC roster
+
+The production NPC mesh now combines the rank, family and combat-role ideas into one lightweight runtime model. Every spawn keeps the existing collision and AI fields, while `makeEnemy()` selects the following visual treatment:
+
+| Runtime dimension | Combined model treatment | Readable cue |
+|---|---|---|
+| Family | British-inspired MTP olive/tan palette or American-inspired ranger-green/coyote palette | Uniform and trouser color block |
+| Level 1–2 | Base helmet, vest and light pouches | Clean, low-density recruit/trained silhouette |
+| Level 3 | Added center chest rank plate | Team-leader silhouette |
+| Level 4 | Additional shoulder/armor blocks | Specialist/veteran bulk |
+| Level 5 | Tall rear command/antenna silhouette | Commander/elite profile |
+| Melee | Close-combat chest/waist accent | Rush threat reads differently from firearms |
+| Spray / minigun | Extra weapon-facing mass and existing heavy weapon geometry | Aggressive sustained-fire profile |
+| Deliberate fire | Compact optic-like chest/weapon accent | Precision threat profile |
+
+The family choice is cosmetic and randomized per spawn; intelligence level remains driven by the existing distance and difficulty logic. The new decorations are presentation-only and do not replace the established hitboxes, controller paths, or AI behavior.
+
 ## British and American uniform families
 
 The first and fifth ranks now have distinct uniform families so nationality-inspired silhouettes and skill level can be read at distance without bright arcade markers:

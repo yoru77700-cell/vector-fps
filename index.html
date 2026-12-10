@@ -1449,15 +1449,15 @@ function spawnEnemy(){
   }
 }
 function makeEnemy(x,z,y,forceMini,zone){
-  const pool=npcWeaponPool(),fallback='rifle',meleeRoll=Math.random()<.18,weaponId=meleeRoll?'knife':(forceMini&&pool.includes('mini')?'mini':(pool.length?pool[Math.random()*pool.length|0]:fallback)),mini=weaponId==='mini',uni=mini?mHv:mMgU;
+  const pool=npcWeaponPool(),fallback='rifle',meleeRoll=Math.random()<.18,weaponId=meleeRoll?'knife':(forceMini&&pool.includes('mini')?'mini':(pool.length?pool[Math.random()*pool.length|0]:fallback)),mini=weaponId==='mini',family=Math.random()<.5?'british':'american',uni=mini?mHv:(family==='british'?mBritU:mUSU),legUni=family==='british'?mBritPn:mUSPn;
   const melee=weaponId==='knife',style=melee?'melee':mini||weaponId==='ray'||Math.random()<.38?'spray':'deliberate',levelRoll=difficulty==='hard'?.5:difficulty==='normal'?.36:.25,level=clamp(1+Math.floor(dist/120)+(Math.random()<levelRoll?1:0),1,5),baseHp=mini?5:weaponId==='sniper'?4:3,maxHp=baseHp*(1+.08*(level-1));
-  const home=zone||enemyHome(x,z),e={g:new THREE.Group(),hp:maxHp,maxHp,level,melee,style,mode:melee?'rush':style,weapon:weaponId,mini,x,z,y,zone:home,home,parts:[],dead:0,wt:Math.random()*9,hitT:0,thinkT:.2+Math.random()*.5,dodgeT:0,dodgeDir:1,sc:1+Math.random()*1.5,flT:0};
+  const home=zone||enemyHome(x,z),e={g:new THREE.Group(),hp:maxHp,maxHp,level,melee,style,mode:melee?'rush':style,weapon:weaponId,mini,family,x,z,y,zone:home,home,parts:[],dead:0,wt:Math.random()*9,hitT:0,thinkT:.2+Math.random()*.5,dodgeT:0,dodgeDir:1,sc:1+Math.random()*1.5,flT:0};
   const add=(par,x,y,z2,w,h,d,m,zone='body')=>{const o=new THREE.Mesh(rbox(w,h,d,.035),m);o.position.set(x,y,z2);hitAs(o,U,w,h,d);const kind=zone===1?'head':zone,head=kind==='head';o.userData={e,head,zone:kind,m};par.add(o);e.parts.push(o);return o};
   const pv=(x,y)=>{const g=new THREE.Group();g.position.set(x,y,0);e.g.add(g);return g};
   const addC=(par,x,y,z2,rt,rb,h,m,seg,sx,sz,rot,zone='body')=>{const o=new THREE.Mesh(cgeo(rt,rb,seg===6?12:seg,rot),m);o.position.set(x,y,z2);o.scale.set(sx,h,sz);if(seg===6)hitAs(o,cgeo(rt,rb,6,rot));const kind=zone===1?'head':zone,head=kind==='head';o.userData={e,head,zone:kind,m};par.add(o);e.parts.push(o);return o};
   const addS=(par,x,y,z2,r,m)=>{const o=new THREE.Mesh(SGEO,m);o.position.set(x,y,z2);o.scale.set(r,r*.9,r*.9);hitAs(o,SGEO0);o.userData={e,head:0,m};par.add(o);e.parts.push(o);return o};
   e.lL=pv(-.17,.8);e.lR=pv(.17,.8);e.aL=pv(-.5,1.62);e.aR=pv(.5,1.62);
-  addC(e.lL,0,-.4,0,.15,.1,.8,mMgPn,6,1,1,0);addC(e.lR,0,-.4,0,.15,.1,.8,mMgPn,6,1,1,0);add(e.lL,0,-.78,.05,.3,.16,.38,mBlk);add(e.lR,0,-.78,.05,.3,.16,.38,mBlk);
+  addC(e.lL,0,-.4,0,.15,.1,.8,legUni,6,1,1,0);addC(e.lR,0,-.4,0,.15,.1,.8,legUni,6,1,1,0);add(e.lL,0,-.78,.05,.3,.16,.38,mBlk);add(e.lR,0,-.78,.05,.3,.16,.38,mBlk);
   addC(e.aL,0,-.35,0,.11,.08,.75,uni,6,1,1,0);addC(e.aR,0,-.35,0,.11,.08,.75,uni,6,1,1,0);add(e.aL,0,-.72,0,.2,.2,.22,mBlk);add(e.aR,0,-.72,0,.2,.2,.22,mBlk);
   if(mini)add(e.aR,0,-.75,0,.2,.7,.2,mG);else{add(e.aR,0,-.8,0,.1,.7,.14,mG);add(e.aR,0,-.78,-.16,.06,.22,.08,mG2);add(e.aR,0,-.7,.1,.05,.35,.06,mG2)}
   if(mini)[[-.07,0],[.07,0],[0,.07],[0,-.07]].forEach(q=>add(e.aR,q[0],-1.15,q[1],.05,.45,.05,mG2));
@@ -1468,18 +1468,25 @@ function makeEnemy(x,z,y,forceMini,zone){
   addC(e.g,0,1.72,0,.09,.1,.14,mSk2,6,1,1,0);add(e.g,0,1.9,0,.4,.36,.4,[mSk2,mSk2,mSk2,mSk2,mFaceT,mSk2],'head');
   add(e.g,0,2.03,0,.44,.1,.44,mini?mArmH:mArm,'head');add(e.g,0,2.0,-.26,.12,.2,.06,mBand,'head');add(e.g,0,2.15,0,.44,.16,.44,mHelm,'head');
   { // armour, visor and pack: looks only, bullets pass through to the original hit boxes
-    const deco=(par,x,y,z2,w,h,d,m)=>{add(par,x,y,z2,w,h,d,m).raycast=NOHIT},ar=mini?mArmH:mArm;
+    const deco=(par,x,y,z2,w,h,d,m)=>{add(par,x,y,z2,w,h,d,m).raycast=NOHIT},ar=mini?mArmH:mArm,patch=family==='british'?mBritPatch:mUSPatch;
     deco(e.g,0,1.36,.2,.56,.38,.12,ar);deco(e.g,-.14,1.45,.265,.1,.035,.02,mini?mVisY:mLedC);
     for(const x of [-.17,0,.17])deco(e.g,x,1.0,.18,.13,.15,.09,mPch);
     deco(e.g,0,1.34,-.25,mini?.52:.42,mini?.62:.46,mini?.26:.16,mHelm);
     for(const x of [-.53,.53])deco(e.g,x,1.72,0,.26,.13,.3,ar);
+    deco(e.g,-.36,1.7,.17,.12,.13,.025,patch);deco(e.g,.36,1.7,.17,.12,.13,.025,patch);
+    if(level>=3)deco(e.g,0,1.54,-.3,.2,.12,.035,patch);
+    if(level>=4){deco(e.g,-.38,1.42,-.2,.16,.24,.1,ar);deco(e.g,.38,1.42,-.2,.16,.24,.1,ar)}
+    if(level>=5)deco(e.g,0,1.91,-.12,.07,.38,.07,patch);
+    if(style==='melee')deco(e.g,0,1.18,.28,.2,.13,.035,patch);
+    if(style==='spray'&&!mini)deco(e.g,0,1.27,.31,.26,.12,.06,mG2);
+    if(style==='deliberate')deco(e.g,0,1.56,.28,.18,.08,.045,mVisR);
     for(const l of [e.lL,e.lR])deco(l,0,-.42,.12,.2,.17,.08,ar);
     deco(e.g,0,1.93,.215,.36,.07,.035,mini?mVisY:mVisR);
   }
   if(mode==='night'){e.parts.forEach(o=>{const hm=o.userData.head?mHiHead:mHiBody;o.userData.m=hm;o.material=hm});const rg=new THREE.Mesh(RINGF,mHiBody);rg.rotation.x=-Math.PI/2;rg.position.y=.06;e.g.add(rg)}
   rigify(e,'e'+(mini?1:0)+(mode==='night'?'n':''));e.g.scale.setScalar(mini?1.12:.95);e.g.position.set(e.x,e.y,e.z);scene.add(e.g);enemies.push(e);ENFX.spawn(e);return e;
 }
-const bolts=[],mBolt=E(0xffb830,3.6,{fog:false}),mBolt2=E(0xff6a18,3.6,{fog:false}),mHv=TL("#121a2c","#1f2c48"),mMgU=TL("#1c2c4a","#2f4670"),mMgPn=TL("#1a2842","#273a5e"),mVest=TL("#5a5f63","#7a8084"),mHelm=TL("#2a303c","#3d4656"),mFace=TL("#16181c","#242830"),mBlk=TL("#14161a","#22252b"),mVis=B(0x0d1218),mBand=TL("#6a7f96","#8aa0b6"),mHair=TL("#3a2a22","#52382c"),mSk2=TL("#c9a283","#b08a6c"),mFaceT=PM({map:faceTex(),roughness:.75}),mPch=TL("#46484a","#5d6064"),mMF=E(0xffe28a,2.8),BS=26;
+const bolts=[],mBolt=E(0xffb830,3.6,{fog:false}),mBolt2=E(0xff6a18,3.6,{fog:false}),mHv=TL("#121a2c","#1f2c48"),mMgU=TL("#1c2c4a","#2f4670"),mMgPn=TL("#1a2842","#273a5e"),mBritU=TL("#4f4b3c","#6f6a51"),mBritPn=TL("#4c5a48","#69785b"),mUSU=TL("#3c4a38","#57664a"),mUSPn=TL("#4a4a3b","#665f45"),mBritPatch=TL("#59634c","#788466"),mUSPatch=TL("#5e583f","#7b704f"),mVest=TL("#5a5f63","#7a8084"),mHelm=TL("#2a303c","#3d4656"),mFace=TL("#16181c","#242830"),mBlk=TL("#14161a","#22252b"),mVis=B(0x0d1218),mBand=TL("#6a7f96","#8aa0b6"),mHair=TL("#3a2a22","#52382c"),mSk2=TL("#c9a283","#b08a6c"),mFaceT=PM({map:faceTex(),roughness:.75}),mPch=TL("#46484a","#5d6064"),mMF=E(0xffe28a,2.8),BS=26;
 function clearEnemies(){enemies.forEach(e=>scene.remove(e.g));enemies.length=0;bolts.forEach(b=>scene.remove(b.m));bolts.length=0;spawnT=3}
 function hurtP(n){if(inv>0){HUDX.src=null;return false}HUDX.hurt(n);hp-=n;noHurt=0;blink(n>10?.3:.12);if(hp<=0){die();return true}return false}
 function fireBolt(e){

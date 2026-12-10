@@ -32,6 +32,7 @@ A refined, more detailed current-style enemy soldier concept is also available a
 A high-detail tactical reference match is available as [`detailed-soldier-reference-match.png`](docs/art-style-npcs/detailed-soldier-reference-match.png).
 The five-level rank set is documented in [`docs/art-style-npcs/README.md`](docs/art-style-npcs/README.md), with one model for each current NPC intelligence level.
 British-inspired and American-inspired uniform-family extremes are included there for distant skill readability.
+The live NPC mesh now combines those families with level 1–5 rank silhouettes and melee, spray, minigun and deliberate-fire role cues.
 
 ## Shared handoff
 
