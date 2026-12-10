@@ -2,6 +2,10 @@
 
 These are visual references only. They are not imported by the game and do not replace the current runtime NPC mesh.
 
+## Poseable rank-1 model
+
+The first core reference also has a separate rigged GLB for inspection in the Manus 3D viewer: [Open the poseable rank-1 model](rank-1-core-posable-rigged.glb). It is a biped rig generated from the rank-1 reference, remains reference-only, and is not loaded by `index.html`.
+
 ## Core rank progression
 
 | Level | Reference | Status |

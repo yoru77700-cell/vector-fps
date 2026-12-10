@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (poseable rank-1 reference model)
+
+- Changed: Generated and auto-rigged a separate biped GLB from the neutral `rank-1-core.png` reference. The final asset is `docs/art-style-npcs/enemy-model-references/rank-1-core-posable-rigged.glb`; the unrigged intermediate was removed.
+- Why: The user asked to see the first enemy reference as a poseable 3D model without adding it to the game.
+- Tested: The 3D generation and biped rigging jobs completed successfully; the final GLB exists and is documented as reference-only.
+- Next: User can critique the rank-1 model in the Manus GLB viewer before any animation or gameplay integration is considered.
+
 ## 2026-12-10 — Manus (neutral enemy-reference catalog)
 
 - Changed: Created `docs/art-style-npcs/enemy-model-references/` and moved the curated realistic renders into it with neutral names: five core rank references, four unassigned endpoint candidates, one tactical reference match and the realistic critique sheet. Removed the superseded low-poly detailed concept and the broad all-model composite.
