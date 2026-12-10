@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (emissive rank-1 preview)
+
+- Changed: Added `rank-1-core-emissive-preview.glb`, a texture-only variant with restrained glowing goggle lenses, radio/status LEDs, chest/shoulder markers and utility indicators. The existing poseable rig remains unchanged.
+- Why: The user asked for more elements that light up while preserving the grounded tactical model.
+- Tested: The emissive retexture operation completed successfully and the GLB is valid. Re-rigging was not submitted because the account has 31 credits and the operation requires 46; no credits were charged and 15 more credits are needed.
+- Next: After credits are available, rig the emissive preview and replace the current poseable GLB; do not integrate either asset into gameplay until approved.
+
 ## 2026-12-10 — Manus (weapon-free poseable rank-1 model)
 
 - Changed: Replaced the first poseable GLB with a weapon-free text-described replacement and auto-rigged it as a biped. The final path remains `docs/art-style-npcs/enemy-model-references/rank-1-core-posable-rigged.glb`; the intermediate base was removed.

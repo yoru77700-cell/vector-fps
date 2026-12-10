@@ -6,6 +6,8 @@ These are visual references only. They are not imported by the game and do not r
 
 The first core reference also has a separate weapon-free rigged GLB for inspection in the Manus 3D viewer: [Open the poseable rank-1 model](rank-1-core-posable-rigged.glb). It is a biped rig with empty hands, generated as a replacement after the first mesh fused a rifle into the character. It remains reference-only and is not loaded by `index.html`.
 
+A texture-only emissive preview is also available: [Open the lit rank-1 preview](rank-1-core-emissive-preview.glb). It adds restrained goggle, radio, chest, shoulder and utility indicators. It is not rigged because the account currently needs 15 additional credits for the 46-credit rigging operation; the existing poseable rig remains unchanged.
+
 ## Core rank progression
 
 | Level | Reference | Status |
