@@ -4,7 +4,7 @@ These are visual references only. They are not imported by the game and do not r
 
 ## Poseable rank-1 model
 
-The first core reference also has a separate rigged GLB for inspection in the Manus 3D viewer: [Open the poseable rank-1 model](rank-1-core-posable-rigged.glb). It is a biped rig generated from the rank-1 reference, remains reference-only, and is not loaded by `index.html`.
+The first core reference also has a separate weapon-free rigged GLB for inspection in the Manus 3D viewer: [Open the poseable rank-1 model](rank-1-core-posable-rigged.glb). It is a biped rig with empty hands, generated as a replacement after the first mesh fused a rifle into the character. It remains reference-only and is not loaded by `index.html`.
 
 ## Core rank progression
 

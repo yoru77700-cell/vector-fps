@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (weapon-free poseable rank-1 model)
+
+- Changed: Replaced the first poseable GLB with a weapon-free text-described replacement and auto-rigged it as a biped. The final path remains `docs/art-style-npcs/enemy-model-references/rank-1-core-posable-rigged.glb`; the intermediate base was removed.
+- Why: The user requested that the gun be removed. The first generated character had the weapon fused into its single skinned mesh, so direct deletion would risk the skeleton.
+- Tested: Replacement 3D generation and rigging completed successfully; the final GLB exists, the unrigged intermediate is absent, and `python3 tools/check_game.py` passes.
+- Note: The attempted source-image cleanup reached the free image-generation limit and created no file; the weapon-free text-described replacement avoided that dependency.
+
 ## 2026-12-10 — Manus (poseable rank-1 reference model)
 
 - Changed: Generated and auto-rigged a separate biped GLB from the neutral `rank-1-core.png` reference. The final asset is `docs/art-style-npcs/enemy-model-references/rank-1-core-posable-rigged.glb`; the unrigged intermediate was removed.
