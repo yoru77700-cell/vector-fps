@@ -1,66 +1,25 @@
 # 3D NPC art-style comparison
 
-[Download the complete NPC model contact sheet](npc-models-complete-grid.png) — 21 unique model/reference renders in one 5×5 aspect-preserving grid.
+[Open the neutral realistic enemy-reference catalog](enemy-model-references/README.md) · [Download the realistic critique sheet](enemy-model-references/realistic-critique-grid.png)
 
-[Download the realistic-only critique sheet](npc-realistic-critique-grid.png) — 10 tactical renders with the stylized low-poly studies removed.
+The realistic tactical renders are kept in `enemy-model-references/` as reference material only. They are not loaded by `index.html`, are not gameplay assets, and do not change the current low-poly runtime NPCs.
 
-[Download the Discord-ready 5×2 grid](npc-art-styles-grid.png) · [Open the editable grid layout](grid.html)
+## Enemy model reference policy
 
-These references use a deterministic Three.js scene built from the same proportions and visual parts as `makeEnemy()` in [`index.html`](../../index.html): low-poly legs, armored torso, shoulder spheres, helmet, visor, chest plate, pouches, boots, and the standard rifle silhouette. They are style studies, not a gameplay code change.
+This catalog intentionally avoids nationality labels. All renders are treated as enemy model references for the same game faction. The five core rank references are the current visual progression, while the extra endpoint renders are retained as unassigned candidates until a later review assigns them.
 
-## Refined detailed soldier
+- Rank 1: one core reference plus two unassigned candidate variants.
+- Rank 2: one core reference.
+- Rank 3: one core reference.
+- Rank 4: one core reference.
+- Rank 5: one core reference plus two unassigned candidate variants.
+- One tactical reference match provides the shared equipment and realism target.
 
-[Open the high-detail tactical reference match](detailed-soldier-reference-match.png)
+The candidate files are deliberately neutral because they have not been approved as rank-specific variants. No reference in this catalog is connected to gameplay yet.
 
-The reference-match version is the preferred tactical target: it uses the supplied guide for the helmet, wraparound goggles, covered face, plate carrier, MOLLE pouches, radio/headset, gloves, knee pads, boots and carbine posture. It is intentionally delivered as a high-detail visual target; the live game still uses its existing low-poly NPC mesh.
+## The ten style studies
 
-[Open the detailed current-style enemy soldier render](detailed-soldier.png) · [Open the editable Three.js source](detailed-soldier.html)
-
-This is a more developed hero treatment of the current style, revised using the supplied modern tactical-soldier reference as a guide. It keeps the game’s low-poly silhouette language while adding a covered face, dark helmet, ballistic-goggle frame, segmented armor, chest fasteners, tactical pouches, harness straps, gloves, knee and elbow protection, comms, radio antenna, backpack, utility canisters, decals, and a detailed rifle. It is a visual concept asset and does not replace the production NPC yet.
-
-## The ten options
-
-## NPC intelligence rank set
-
-## Combined production NPC roster
-
-The production NPC mesh now combines the rank, family and combat-role ideas into one lightweight runtime model. Every spawn keeps the existing collision and AI fields, while `makeEnemy()` selects the following visual treatment:
-
-| Runtime dimension | Combined model treatment | Readable cue |
-|---|---|---|
-| Family | British-inspired MTP olive/tan palette or American-inspired ranger-green/coyote palette | Uniform and trouser color block |
-| Level 1–2 | Base helmet, vest and light pouches | Clean, low-density recruit/trained silhouette |
-| Level 3 | Added center chest rank plate | Team-leader silhouette |
-| Level 4 | Additional shoulder/armor blocks | Specialist/veteran bulk |
-| Level 5 | Tall rear command/antenna silhouette | Commander/elite profile |
-| Melee | Close-combat chest/waist accent | Rush threat reads differently from firearms |
-| Spray / minigun | Extra weapon-facing mass and existing heavy weapon geometry | Aggressive sustained-fire profile |
-| Deliberate fire | Compact optic-like chest/weapon accent | Precision threat profile |
-
-The family choice is cosmetic and randomized per spawn; intelligence level remains driven by the existing distance and difficulty logic. The new decorations are presentation-only and do not replace the established hitboxes, controller paths, or AI behavior.
-
-## British and American uniform families
-
-The first and fifth ranks now have distinct uniform families so nationality-inspired silhouettes and skill level can be read at distance without bright arcade markers:
-
-| Family | Low-skill silhouette | High-skill silhouette | Visual language |
-|---|---|---|---|
-| British-inspired | [Rank 1](british-rank-1.png) | [Rank 5](british-rank-5.png) | MTP-style camouflage, tan/olive helmet cover, lighter recruit kit versus scrim-covered helmet, long radio antenna and dense commander loadout. |
-| American-inspired | [Rank 1](american-rank-1.png) | [Rank 5](american-rank-5.png) | Ranger-green/coyote uniform, plain high-cut helmet and lighter recruit silhouette versus side-rail helmet, command radio, medical pouch and premium organized kit. |
-
-The four family extremes were generated and inspected today. The image-generation daily limit stopped the middle British/American family variants before they could be generated; the existing shared rank 2–4 models remain available as the common progression, and the family-specific middle variants can be added after the limit resets.
-
-These five models map directly to the game’s current `level` range of 1–5. They share the same tactical identity but communicate increasing competence through protection, communications, optics, weapon setup and command equipment.
-
-| NPC level | Rank | Intended visual cues | Model |
-|---|---|---|---|
-| 1 | Recruit / basic rifleman | Lightest practical kit, simple carbine and minimal communications | [Open rank 1](rank-1-recruit.png) |
-| 2 | Trained rifleman | Organized plate carrier, red-dot optic, headset and standard pouches | [Open rank 2](rank-2-trained.png) |
-| 3 | Fireteam leader | Shoulder radio, cable, leader tab, magnified optic and extra medical/utility gear | [Open rank 3](rank-3-team-leader.png) |
-| 4 | Specialist / veteran assaulter | Reinforced protection, dual communications, breaching tools and suppressed carbine | [Open rank 4](rank-4-specialist.png) |
-| 5 | Veteran commander / elite operator | Most refined loadout, command radio, medical kit, map pouch and premium optic package | [Open rank 5](rank-5-commander.png) |
-
-The images are visual targets only. They do not yet replace the game’s low-poly runtime NPC mesh or change NPC behavior.
+These separate style studies are not part of the approved enemy-model catalog. They remain available for comparing rendering directions before any future production art decision.
 
 | # | Style | Example | For | Against |
 |---|---|---|---|---|
@@ -75,19 +34,11 @@ The images are visual targets only. They do not yet replace the game’s low-pol
 | 9 | Pastel vaporwave | [Open render](pastel.png) | Distinctive, approachable and visually strong against the rooftop sky; armor color blocks are easy to recognize. | Softer colors reduce hazard contrast and do not naturally match the tactical military UI. |
 | 10 | Graphic silhouette | [Open render](silhouette.png) | Maximum readability and very low rendering cost; ideal for weak devices and high-speed traversal. | It throws away most of the existing PBR and twilight detail, making it the biggest departure. |
 
-## Recommendation for this game
+## Recommendation for future production art
 
-The best fit is **2 + 4**, with **3 as the automatic low-end fallback**:
+The previous style comparison recommended **stylized PBR plus restrained character readability support**, with flat low-poly shading as a low-end fallback. That recommendation remains a future art direction only. The realistic enemy references in the subfolder are not implemented in the game.
 
-- Keep the purple-magenta twilight sky, orange sun, fog, red hazards and blue checkpoints.
-- Simplify and slightly saturate facade and NPC materials rather than replacing the world.
-- Use a warm orange/red enemy visor and restrained warm armor accents so NPCs separate from the purple background without stealing the hazard color.
-- Add an optional, carefully tuned character outline only if a VR and low-end performance test confirms it is stable.
-- Switch to flat low-poly shading on weaker device profiles, while preserving the same silhouette and gameplay hit zones.
-
-This recommendation is tailored to the repository’s existing procedural boxes, Three.js rendering, phone target and VR path. It improves enemy readability without requiring an architectural split or a replacement character system.
-
-## Re-rendering
+## Re-rendering style studies
 
 From the repository root:
 
@@ -95,4 +46,4 @@ From the repository root:
 python3 tools/render_npc_styles.py
 ```
 
-The renderer uses the local `render.html` scene and writes the ten PNGs in this directory. The source scene is intentionally separate from `index.html` so this comparison does not alter gameplay or production assets.
+The renderer uses the local `render.html` scene and writes the ten style-study PNGs in this directory. It is separate from `index.html`, so re-rendering the comparison does not alter gameplay.

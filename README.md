@@ -28,16 +28,14 @@ Run the repository check from the project root with `python3 tools/check_game.py
 ## NPC art-style comparison
 
 A repository-grounded 3D comparison of ten art directions is available in [`docs/art-style-npcs/`](docs/art-style-npcs/). The renders reuse the proportions and parts from the real `makeEnemy()` builder; the source scene and re-render command are documented there.
-A refined, more detailed current-style enemy soldier concept is also available as [`detailed-soldier.png`](docs/art-style-npcs/detailed-soldier.png), with its editable Three.js source beside it.
-A high-detail tactical reference match is available as [`detailed-soldier-reference-match.png`](docs/art-style-npcs/detailed-soldier-reference-match.png).
-The five-level rank set is documented in [`docs/art-style-npcs/README.md`](docs/art-style-npcs/README.md), with one model for each current NPC intelligence level.
-British-inspired and American-inspired uniform-family extremes are included there for distant skill readability.
-The live NPC mesh now combines those families with level 1–5 rank silhouettes and melee, spray, minigun and deliberate-fire role cues.
-A complete visual contact sheet of the model/reference set is available in [`docs/art-style-npcs/npc-models-complete-grid.png`](docs/art-style-npcs/npc-models-complete-grid.png).
-For critique, the realistic-only sheet is [`docs/art-style-npcs/npc-realistic-critique-grid.png`](docs/art-style-npcs/npc-realistic-critique-grid.png).
+The neutral realistic enemy-model catalog is [`docs/art-style-npcs/enemy-model-references/`](docs/art-style-npcs/enemy-model-references/). These references are not connected to gameplay yet.
 
 ## Shared handoff
 
 Read [`WORKLOG.md`](WORKLOG.md) before making changes. After each task, add a dated note describing what changed, why, and the next action for the other assistant. Commit the update so the other assistant can see it.
 
 This repository is private. Codex and Claude need to use the same GitHub account or be granted access through their respective GitHub integrations. Do not make the repository public just to enable assistant access.
+
+## Visual references
+
+The neutral realistic enemy-reference catalog is [`docs/art-style-npcs/enemy-model-references/`](docs/art-style-npcs/enemy-model-references/). These files are reference-only and are not added to gameplay.

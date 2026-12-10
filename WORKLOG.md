@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (neutral enemy-reference catalog)
+
+- Changed: Created `docs/art-style-npcs/enemy-model-references/` and moved the curated realistic renders into it with neutral names: five core rank references, four unassigned endpoint candidates, one tactical reference match and the realistic critique sheet. Removed the superseded low-poly detailed concept and the broad all-model composite.
+- Why: The user chose option 1: treat all renders as neutral enemy references, do not distinguish them by nationality, keep the extra variants unassigned, and do not add them to the game yet.
+- Tested: Restored `index.html` to the pre-reference-integration state, confirmed the moved catalog is documentation-only, and searched for stale runtime family symbols and broken standalone reference links.
+- Next: Await critique before assigning any unassigned candidates or implementing the references in gameplay.
+
 ## 2026-12-10 — Manus (realistic NPC critique sheet)
 
 - Changed: Added `docs/art-style-npcs/npc-realistic-critique-grid.png`, a 2520×1580 5×2 sheet containing only the 10 strongest realistic tactical renders: the reference match, five rank models and four British/American variants.
