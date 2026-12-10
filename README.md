@@ -4,11 +4,12 @@ A single-file browser game. Open `index.html` in a modern browser to play.
 
 Keyboard/mouse, touch, and standard-mapping gamepads (Xbox, PlayStation, Switch Pro) are supported. Controller: left stick move, right stick look, RT fire, LT scope, A jump, B slide, X reload, Y weapon locker, LB frag, RB smoke, View medkit, D-pad switch weapons, RS click sniper zoom, Start pause. Menus work with the D-pad/stick and A/B.
 Movement now builds momentum more gradually and brakes more naturally. Hold Shift while moving forward to sprint; sprinting gives a 28% speed boost, drains a 100-point endurance reserve in about 8 seconds of continuous effort, then recovers after a short breath. L3 is sprint on controllers.
+Endless difficulty options are Easy (the original checkpoint-respawn behavior), Normal (3 lives), and Hard (permadeath). NPC intelligence still rises with run distance and now gets a modest additional level-pressure bump on Normal and Hard, capped at level 5 so the encounters stay challenging without becoming impossible.
 
 Fullscreen is available from the main/pause menu on desktop and mobile, with `F` as an in-game shortcut. On phones the game still enters fullscreen automatically when a run starts. The VR menu also has a fullscreen toggle for the desktop mirror; the headset view is always immersive.
 
-Endless rooftop traversal now uses momentum-preserving slides with steering, stronger jumps, wider gaps, more varied roof heights, and stronger midair correction.
-Rooftop sections sometimes connect directly, reducing how frequently ledge jumps appear while keeping the remaining gaps meaningful.
+Endless rooftop traversal now uses momentum-preserving slides with steering, stronger jumps, controlled gap widths, more varied roof heights, and stronger midair correction.
+Rooftop sections sometimes connect directly, reducing how frequently ledge jumps appear. Remaining jumps use more roof overlap, smaller gap ranges, and gentler height changes to leave a safer landing clearance.
 
 Endless encounters now place many enemies near the leading edge of upcoming roofs, so they can pressure jumps across the gaps instead of spawning far behind the player.
 NPCs now lead moving targets with tighter aim, maintain weapon-specific engagement ranges, strafe, retreat when pressured, and stay within their roof boundaries instead of blindly chasing across gaps.

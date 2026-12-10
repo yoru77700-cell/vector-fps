@@ -292,6 +292,8 @@ body.play #vrFloat{display:block}
  </div>
  <div class="scr" id="mModes">
   <h2>SELECT MODE</h2>
+  <p class="mpnote">ENDLESS DIFFICULTY</p>
+  <div class="seg" id="diffSelect"><button class="mbtn sel" data-difficulty="easy">EASY</button><button class="mbtn" data-difficulty="normal">NORMAL · 3 LIVES</button><button class="mbtn" data-difficulty="hard">HARD · PERMADEATH</button></div>
   <div id="cards">
    <button type="button" class="card c1" data-mode="endless"><i>01</i><b>ENDLESS</b><span>Run the rooftops forever. Bosses ambush you along the way, each with new attacks.</span></button>
    <button type="button" class="card c2" data-mode="boss"><i>02</i><b>BOSS FIGHT</b><span>Step into the colosseum and take on boss after boss.</span></button>
@@ -607,7 +609,7 @@ const SIGNS=[['VECTOR','#38e8ff'],['NOODLE 24H','#ff4fa8'],['HELIX','#ffb340'],[
   m.color.setScalar(POST?2.1:1.1);return m});
 const PLANE=new THREE.PlaneGeometry(1,1);
 const boxes=[],decor=[],haz=[],cps=[];
-let cz=0,cy=0,cx=0,dist=0,best=0,bn=0,deaths=0,rp={x:0,y:0,z:0};
+let cz=0,cy=0,cx=0,dist=0,best=0,bn=0,deaths=0,rp={x:0,y:0,z:0},difficulty='easy',lives=Infinity;
 try{best=+localStorage.getItem("vfpsBest")||0}catch(e){}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function mk(x,y,z,w,h,d,mat,list){const m=new THREE.Mesh(U,mat);m.position.set(x,y,z);m.scale.set(w,h,d);scene.add(m);
@@ -850,7 +852,7 @@ function pipe(bx,top,z,w){ // yellow gas pipe on concrete stands: slide under it
 function mkHaz(x,y,z,w){mkc(x,y,z,w,.3,1.2,mHS,haz,w/1.2,1)}
 function genBuilding(first){batchWorld(()=>buildOne(first))}
 function buildOne(first){
-  const len=first?40:14+Math.random()*20,w=14,bx=first?0:clamp(cx+(Math.random()-.5)*10,-9,9);
+  const len=first?40:14+Math.random()*20,w=14,bx=first?0:clamp(cx+(Math.random()-.5)*6,-9,9);
   const top=cy,z0=cz,zc=cz-len/2,nm=neon[bn%2];
   boxes.push(tower(bx,top,zc,w,40,len,mR));
   [-1,1].forEach(s=>mk(bx+s*(w/2-.15),top+.03,zc,.3,.06,len,nm,decor));
@@ -878,10 +880,10 @@ function buildOne(first){
       const pz=z0-3-Math.random()*(len-6);mk(bx+s*6.8,top+2,pz,.12,4,.12,mP,decor);mk(bx+s*6.8,top+4.08,pz,.2,.2,.2,mBeacon,decor)}
   }
   bn++;cx=bx;
-  // Keep some consecutive roof sections connected so ledge jumps are not constant.
-  const gap=Math.random()<.62?0:5.5+Math.random()*(2.5+Math.min(1,dist/300));
+  // Keep some sections connected and keep the remaining jump lane forgiving.
+  const gap=Math.random()<.62?0:4.5+Math.random()*(2+Math.min(.8,dist/360));
   cz-=len+gap;
-  cy+=Math.random()*4.8-3.2;
+  cy+=Math.random()*3.6-2.4;
 }
 function cullList(l,lim,k){for(let i=l.length-1;i>=0;i--){const q=l[i];if((k?q.z:q.z1)>lim){if(q.m){scene.remove(q.m);q.own&&q.m.geometry.dispose()}l.splice(i,1)}}}
 function cull(){if(mode!=='endless')return;const lim=Math.max(p.z,rp.z)+80;cullList(boxes,lim);cullList(decor,lim);cullList(haz,lim);cullList(cps,lim,1)}
@@ -906,6 +908,8 @@ function toast(s){toastEl.textContent=s;toastEl.style.opacity=1;clearTimeout(toa
 function die(){
   if(mode==='night'){gameOver();return}
   if(mode==='dm'||mode==='coop'){if(!net.dead)mpDie();return}
+  if(mode==='endless'&&difficulty==='hard'){gameOver();return}
+  if(mode==='endless'&&difficulty==='normal'&&--lives<=0){gameOver();return}
   if(dist>best){best=dist;try{localStorage.setItem("vfpsBest",best)}catch(e){}}
   deaths++;hp=100;inv=1.5;stamina=100;staminaDelay=0;clearEnemies();Object.assign(p,{x:rp.x,y:rp.y+.01,z:rp.z,vx:0,vy:0,vz:0});
   sliding=false;look.yaw=0;look.pitch=0;lastGround=rp.y;grounded=false;
@@ -1437,7 +1441,7 @@ function spawnEnemy(){
 }
 function makeEnemy(x,z,y,forceMini){
   const pool=npcWeaponPool(),fallback='rifle',meleeRoll=Math.random()<.18,weaponId=meleeRoll?'knife':(forceMini&&pool.includes('mini')?'mini':(pool.length?pool[Math.random()*pool.length|0]:fallback)),mini=weaponId==='mini',uni=mini?mHv:mMgU;
-  const melee=weaponId==='knife',style=melee?'melee':mini||weaponId==='ray'||Math.random()<.38?'spray':'deliberate',level=clamp(1+Math.floor(dist/120)+(Math.random()<.25?1:0),1,5),baseHp=mini?5:weaponId==='sniper'?4:3,maxHp=baseHp*(1+.08*(level-1));
+  const melee=weaponId==='knife',style=melee?'melee':mini||weaponId==='ray'||Math.random()<.38?'spray':'deliberate',levelRoll=difficulty==='hard'?.5:difficulty==='normal'?.36:.25,level=clamp(1+Math.floor(dist/120)+(Math.random()<levelRoll?1:0),1,5),baseHp=mini?5:weaponId==='sniper'?4:3,maxHp=baseHp*(1+.08*(level-1));
   const e={g:new THREE.Group(),hp:maxHp,maxHp,level,melee,style,mode:melee?'rush':style,weapon:weaponId,mini,x,z,y,home:enemyHome(x,z),parts:[],dead:0,wt:Math.random()*9,hitT:0,thinkT:.2+Math.random()*.5,dodgeT:0,dodgeDir:1,sc:1+Math.random()*1.5,flT:0};
   const add=(par,x,y,z2,w,h,d,m,zone='body')=>{const o=new THREE.Mesh(rbox(w,h,d,.035),m);o.position.set(x,y,z2);hitAs(o,U,w,h,d);const kind=zone===1?'head':zone,head=kind==='head';o.userData={e,head,zone:kind,m};par.add(o);e.parts.push(o);return o};
   const pv=(x,y)=>{const g=new THREE.Group();g.position.set(x,y,0);e.g.add(g);return g};
@@ -2343,7 +2347,7 @@ function modeFrame(dt,sp,now){
   const beat=Math.pow(Math.max(0,Math.sin(now/230)),2)+.6*Math.pow(Math.max(0,Math.sin(now/230+1.2)),4);
   bloodEl.style.opacity=low?Math.min(1,low*(.5+.5*Math.min(1,beat))):0;vignetteEl.style.opacity=.7+low*.3;kEl.style.color=low?'#ff6a5a':'';
   if(mode==='night'){thirdCam();updateAvatar(dt,sp);mHiBody.color.setHSL(.03,1,.5+.1*Math.sin(now/180)).multiplyScalar(POST?1.12:1);mHiHead.color.setHSL(.14,1,.5+.1*Math.sin(now/130)).multiplyScalar(POST?1.15:1)}
-  if(mode==='endless'){dEl.textContent=Math.floor(dist)+' m';bEl.textContent='Best '+Math.floor(best)+' m \u00b7 Respawns '+deaths}
+  if(mode==='endless'){dEl.textContent=Math.floor(dist)+' m';bEl.textContent='Best '+Math.floor(best)+' m \u00b7 '+(difficulty==='easy'?'EASY · RESPAWNS '+deaths:difficulty==='normal'?'NORMAL · LIVES '+Math.max(0,lives):'HARD · PERMADEATH')}
   else if(mode==='coop'){dEl.textContent='BOSS '+bossN;bEl.textContent='Crew '+(1+Object.keys(rem).length)+' \u00b7 Deaths '+deaths}
   else if(mode==='dm'){dEl.textContent='DEATHMATCH';bEl.textContent='Kills '+((net.sc[net.id]||{k:0}).k)+' / '+net.limit}
   else if(mode==='boss'){dEl.textContent='BOSS '+bossN;bEl.textContent='Defeated '+Math.max(0,bossN-(boss?1:0))+' \u00b7 Respawns '+deaths}
@@ -2382,14 +2386,14 @@ function nightWaves(dt){
 function bossRush(dt){if(!boss){bossT-=dt;if(bossT<=0){bossT=99;spawnBoss()}}}
 function gameOver(){
   if(overOn)return;overOn=true;$id('bRetry').style.display='';$id('over').querySelector('h2').textContent='YOU DIED';firing=false;scoped=false;pad.fire=false;
-  document.getElementById('overTxt').innerHTML='You survived <b>'+waveNo+'</b> waves<br>Kills: <b>'+kills+'</b>';
+  document.getElementById('overTxt').innerHTML=mode==='endless'?'You reached <b>'+Math.floor(dist)+' m</b><br>Kills: <b>'+kills+'</b><br>'+difficulty.toUpperCase()+' RUN': 'You survived <b>'+waveNo+'</b> waves<br>Kills: <b>'+kills+'</b>';
   document.getElementById('over').style.display='flex';try{document.exitPointerLock()}catch(e){}
 }
 function newGame(m){
   mode=m;HUDX.reset();CITY.works.length=0;clearWorld();applyTheme(m);
   for(const k in ammo){ammo[k].mag=WP[k].mag;ammo[k].reserve=owned[k]?WP[k].reserve:0}
   infiniteAmmo=false;noReload=false;heat=0;overheated=false;document.getElementById('optInfinite').checked=false;document.getElementById('optNoReload').checked=false;weapon=equippedGun;
-  kills=0;deaths=0;hp=100;inv=1.5;bossN=0;waveNo=0;waveLeft=0;waveT=3;bossT=3;spawnT=2;time=0;dist=0;overOn=false;firing=false;scoped=false;pad.fire=false;
+  kills=0;deaths=0;hp=100;inv=1.5;lives=difficulty==='normal'?3:Infinity;bossN=0;waveNo=0;waveLeft=0;waveT=3;bossT=3;spawnT=2;time=0;dist=0;overOn=false;firing=false;scoped=false;pad.fire=false;
   look.yaw=0;look.pitch=0;sliding=false;stunT=-5;
   if(m==='endless'){bossAt=300;reset()}else if(m==='boss'||m==='coop'||m==='dm')batchWorld(buildArena);else batchWorld(buildNight);
   hp=100;
@@ -2406,6 +2410,7 @@ function showScreen(n){
 function showMenu(){menu.style.display='flex';showScreen('main')}
 function startMode(m){newGame(m);inGame=true;enterGame()}
 $id('bPlay').onclick=()=>showScreen('modes');
+document.querySelectorAll('#diffSelect [data-difficulty]').forEach(btn=>btn.onclick=()=>{difficulty=btn.dataset.difficulty;document.querySelectorAll('#diffSelect [data-difficulty]').forEach(q=>q.classList.toggle('sel',q===btn))});
 // Bind each mode card directly after the menu functions exist.
 document.querySelectorAll('#cards [data-mode]').forEach(card=>{
   card.addEventListener('click',()=>startMode(card.dataset.mode));
@@ -2421,7 +2426,7 @@ $id('bGameplayBack').onclick=()=>enterGame();
 $id('bQuit').onclick=()=>{if(net.started||net.role)leaveMP();else{inGame=false;showScreen('main')}};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showScreen('main'));
 
-$id('bRetry').onclick=()=>{$id('over').style.display='none';startMode('night')};
+$id('bRetry').onclick=()=>{$id('over').style.display='none';startMode(mode)};
 $id('bMenu').onclick=()=>{$id('over').style.display='none';overOn=false;if(net.role){leaveMP();return}inGame=false;showMenu()};
 applyTheme('endless');showScreen('main');
 

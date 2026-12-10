@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (safe ledges, difficulty modes, and AI progression)
+
+- Changed: Made non-connected roofs safer to land on by narrowing gap generation to about 4.5–7.3m, increasing roof-to-roof center alignment/overlap, and reducing roof-height variation. Added Easy, Normal, and Hard selection to the mode screen: Easy preserves checkpoint respawns, Normal starts with 3 lives, and Hard ends the run on the first death. Endless HUD and game-over text now show the selected rule set, and retry restarts the same mode. NPC level rolls remain distance-driven and level-capped at 5, with modest extra level pressure on Normal and Hard so higher-level enemies appear earlier without becoming stationary-target easy or impossible-hard encounters.
+- Why: Ledge jumps needed a wider safe landing lane, and the run needed explicit progression choices. Difficulty should change risk and enemy intelligence without invalidating the existing traversal/combat balance.
+- Tested: Embedded script syntax check, CRLF-aware diff check, Normal selection smoke test (`NORMAL · LIVES 3`), Hard selection smoke test (`HARD · PERMADEATH`), keyboard/mouse regression, and controller regression after the known loader-timing race; no page errors.
+- Next for Claude: Play one Easy, Normal, and Hard endless run across several rooftops. Confirm the extra roof overlap feels safe and that Normal/Hard NPC pressure increases gradually rather than spiking at the first encounter.
+
 ## 2026-12-10 — Manus (gradual momentum and endurance sprint)
 
 - Changed: Reduced grounded acceleration from the previous arcade-like response, reduced airborne acceleration, and softened braking so speed builds and sheds more naturally. Added Shift sprint while moving forward, with a 28% speed boost, 100-point stamina reserve, roughly 8 seconds of continuous full sprint, a short 0.9s recovery delay, and 10 points/second recovery. Added L3 sprint for standard gamepads and a live stamina indicator that turns low-state red. Stamina resets on a new run or death.
