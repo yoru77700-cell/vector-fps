@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (NPC aim and navigation)
+
+- Changed: Narrowed the procedural ledge gaps to roughly 5.5–9m, preserving a meaningful jump while widening the timing sweet spot. Improved NPC aim by reducing random spread and retaining velocity lead. NPCs now choose weapon-specific ranges, orbit/strafe, retreat when too close, and clamp movement to their supporting roof so they do not blindly walk into gaps.
+- Why: The previous gap range still made the first jump timing too narrow, and NPCs simply walked directly at the player regardless of weapon or roof boundaries.
+- Tested: Embedded script syntax check, keyboard/mouse regression, controller regression, and CRLF-aware diff check all passed with no page errors. The game remains in `index.html`; an AI module split was not needed because the behavior is tightly coupled to shared Three.js/game state.
+- Next for Claude: Play a live run with rifle and sniper encounters to tune the new engagement ranges and verify strafing feels readable rather than twitchy.
+
 ## 2026-12-10 — Manus (jump fairness follow-up)
 
 - Changed: Raised jump impulse to 8.6 and airborne steering acceleration to 18. Capped the procedural gap range at roughly 6–10m (including distance scaling) after the live snapshot showed the earlier 6.5–11m range was too punishing at the first roof edge.

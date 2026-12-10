@@ -9,6 +9,7 @@ Fullscreen is available from the main/pause menu on desktop and mobile, with `F`
 Endless rooftop traversal now uses momentum-preserving slides with steering, stronger jumps, wider gaps, more varied roof heights, and stronger midair correction.
 
 Endless encounters now place many enemies near the leading edge of upcoming roofs, so they can pressure jumps across the gaps instead of spawning far behind the player.
+NPCs now lead moving targets with tighter aim, maintain weapon-specific engagement ranges, strafe, retreat when pressured, and stay within their roof boundaries instead of blindly chasing across gaps.
 
 ## Shared handoff
 

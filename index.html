@@ -878,7 +878,7 @@ function buildOne(first){
       const pz=z0-3-Math.random()*(len-6);mk(bx+s*6.8,top+2,pz,.12,4,.12,mP,decor);mk(bx+s*6.8,top+4.08,pz,.2,.2,.2,mBeacon,decor)}
   }
   bn++;cx=bx;
-  cz-=len+6+Math.random()*(3+Math.min(1,dist/300));
+  cz-=len+5.5+Math.random()*(2.5+Math.min(1,dist/300));
   cy+=Math.random()*4.8-3.2;
 }
 function cullList(l,lim,k){for(let i=l.length-1;i>=0;i--){const q=l[i];if((k?q.z:q.z1)>lim){if(q.m){scene.remove(q.m);q.own&&q.m.geometry.dispose()}l.splice(i,1)}}}
@@ -1402,6 +1402,8 @@ function faceTex(){const c=document.createElement('canvas');c.width=c.height=16;
 function groundAt(x,z,y){let g=null;for(const b of boxes)if(x>b.x1&&x<b.x2&&z>b.z1&&z<b.z2&&b.y2<=y+1.2&&(g===null||b.y2>g))g=b.y2;return g}
 function npcWeaponPool(){return ['rifle','pistol','sniper','mini','ray','rogue'].filter(k=>owned[k]&&WP[k]&&!WP[k].melee)}
 function enemySpawnClear(x,z,min=22){return Math.hypot(x-p.x,z-p.z)>=34&&!enemies.some(e=>!e.dead&&Math.hypot(x-e.x,z-e.z)<min)}
+function enemyHome(x,z){for(const b of boxes)if(b.own&&x>b.x1+1&&x<b.x2-1&&z>b.z1+1&&z<b.z2-1)return b;return null}
+function enemyRange(e){return e.weapon==='sniper'?32:e.weapon==='ray'?23:e.mini?22:e.weapon==='pistol'?13:17}
 function spawnEnemy(){
   if(mode==='night'){for(let i=0;i<16;i++){const a=Math.random()*6.283,r=44+Math.random()*20,x=clamp(p.x+Math.cos(a)*r,-140,140),z=clamp(p.z+Math.sin(a)*r,-140,140);if(enemySpawnClear(x,z,24))return makeEnemy(x,z,0,Math.random()<Math.min(.5,.08+.04*waveNo))}return}
   if(arena())return;
@@ -1419,7 +1421,7 @@ function spawnEnemy(){
 }
 function makeEnemy(x,z,y,forceMini){
   const pool=npcWeaponPool(),fallback='rifle',weaponId=forceMini&&pool.includes('mini')?'mini':(pool.length?pool[Math.random()*pool.length|0]:fallback),mini=weaponId==='mini',uni=mini?mHv:mMgU;
-  const e={g:new THREE.Group(),hp:mini?5:weaponId==='sniper'?4:3,mini,weapon:weaponId,x,z,y,parts:[],dead:0,wt:Math.random()*9,hitT:0,sc:1+Math.random()*1.5,flT:0};
+  const e={g:new THREE.Group(),hp:mini?5:weaponId==='sniper'?4:3,mini,weapon:weaponId,x,z,y,home:enemyHome(x,z),parts:[],dead:0,wt:Math.random()*9,hitT:0,sc:1+Math.random()*1.5,flT:0};
   const add=(par,x,y,z2,w,h,d,m,zone='body')=>{const o=new THREE.Mesh(rbox(w,h,d,.035),m);o.position.set(x,y,z2);hitAs(o,U,w,h,d);const kind=zone===1?'head':zone,head=kind==='head';o.userData={e,head,zone:kind,m};par.add(o);e.parts.push(o);return o};
   const pv=(x,y)=>{const g=new THREE.Group();g.position.set(x,y,0);e.g.add(g);return g};
   const addC=(par,x,y,z2,rt,rb,h,m,seg,sx,sz,rot,zone='body')=>{const o=new THREE.Mesh(cgeo(rt,rb,seg===6?12:seg,rot),m);o.position.set(x,y,z2);o.scale.set(sx,h,sz);if(seg===6)hitAs(o,cgeo(rt,rb,6,rot));const kind=zone===1?'head':zone,head=kind==='head';o.userData={e,head,zone:kind,m};par.add(o);e.parts.push(o);return o};
@@ -1453,7 +1455,8 @@ function hurtP(n){if(inv>0){HUDX.src=null;return false}HUDX.hurt(n);hp-=n;noHurt
 function fireBolt(e){
   const o=new THREE.Vector3();e.g.updateMatrixWorld(true);e.mz.getWorldPosition(o);
   const w=WP[e.weapon]||WP.rifle,rapid=e.weapon==='mini'||e.weapon==='ray',t=Math.hypot(p.x-o.x,p.z-o.z)/BS*.7,r=()=>Math.random()-.5,sp=rapid?2.6:e.weapon==='sniper'?.45:1.2;
-  const v=new THREE.Vector3(p.x+p.vx*t+r()*sp-o.x,p.y+1.1+r()*(rapid?1:.5)-o.y,p.z+p.vz*t+r()*sp-o.z).normalize().multiplyScalar(BS);
+  const aimJitter=rapid?1.35:e.weapon==='sniper'?.2:e.weapon==='pistol'?.42:.55;
+  const v=new THREE.Vector3(p.x+p.vx*t+r()*aimJitter-o.x,p.y+1.1+r()*(rapid?.8:.28)-o.y,p.z+p.vz*t+r()*aimJitter-o.z).normalize().multiplyScalar(BS);
   const m=new THREE.Mesh(U,rapid?mBolt2:mBolt),sz=rapid?.1:e.weapon==='sniper'?.22:.16;m.scale.set(sz,sz,.7);m.position.copy(o);m.lookAt(o.clone().add(v));scene.add(m);
   bolts.push({m,v,t:3,dmg:rapid?4:Math.max(8,Math.round(w.dmg*8))});e.flT=rapid?.05:.08;
 }
@@ -1508,8 +1511,14 @@ function updateCombat(dt){
     if(mode==='endless'&&e.z>p.z+30){scene.remove(e.g);enemies.splice(i,1);continue}
     const dx=p.x-e.x,dz=p.z-e.z,d=Math.hypot(dx,dz);
     e.g.rotation.y=Math.atan2(dx,dz);
-    if(d>1.2){const sp=(e.mini?4:5.5)+Math.min(3,dist/300),nx=e.x+dx/d*sp*dt,nz=e.z+dz/d*sp*dt,gy=groundAt(nx,nz,e.y);
-      if(gy!==null&&gy>e.y-1.2){e.x=nx;e.z=nz;e.y=gy;e.wt+=dt*sp*.35}}
+    if(d>1.2){
+      const range=enemyRange(e),sp=(e.mini?4:5.5)+Math.min(3,dist/300),err=clamp((d-range)/10,-.75,1),orbit=Math.sin(e.wt*.72+e.x*.17+e.z*.11)*(.32+Math.min(.22,d/90));
+      let nx=e.x+(dx/d*err-dz/d*orbit)*sp*dt,nz=e.z+(dz/d*err+dx/d*orbit)*sp*dt;
+      if(e.home){nx=clamp(nx,e.home.x1+1.1,e.home.x2-1.1);nz=clamp(nz,e.home.z1+1.1,e.home.z2-1.1)}
+      const gy=groundAt(nx,nz,e.y);
+      if(gy!==null&&gy>e.y-1.2){e.x=nx;e.z=nz;e.y=gy}
+      e.wt+=dt*(.8+sp*.22);
+    }
     const a=Math.sin(e.wt*1.6)*.85;
     e.lL.rotation.x=a;e.lR.rotation.x=-a;e.aL.rotation.x=e.mini&&d<60?-1.2:-a;e.aR.rotation.x=d<60?-1.4:a;
     e.fl.visible=(e.flT-=dt)>0;e.sc-=dt;if(d<50&&d>3&&e.sc<=0&&!smoked(e.x,e.z)){
