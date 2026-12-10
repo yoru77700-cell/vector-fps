@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (fullscreen option)
+
+- Changed: Added `fsRequest`/`fsExit`/`toggleFullscreen` helpers with `webkit`/`ms` fallbacks and `fullscreenchange` label sync. Added a `FULLSCREEN: ON/OFF` button to the main menu (the same screen is used for the pause menu), an `F` in-game shortcut (ignored if F has been rebound to an action), and fullscreen entries in the VR Options screen and the VR main menu. The VR main menu pairs FULLSCREEN and EXIT VR as half-width buttons so the panel height is unchanged. Mobile auto-fullscreen now goes through the same helper.
+- Why: Desktop and mobile had no user-facing fullscreen toggle (mobile only requested it once on run start), and the VR menu had no way to control the desktop mirror. The option should be reachable on every platform without leaving the game.
+- Tested: Headless Chromium on desktop and Android mobile emulation — menu toggle on/off, label sync after `exitFullscreen()`, mobile auto-fullscreen on run start, the F shortcut, and gamepad navigation to the fullscreen button all passed with no page errors. VR menu height was checked from the panel layout math, not on a headset.
+- Next for Claude: Test on a physical Android phone and an iPhone. Android should enter/exit fullscreen from the menu; iPhone Safari has no fullscreen API for this page and should show the "add to home screen" fallback toast. Also confirm the VR fullscreen button only affects the desktop mirror and does not disturb the immersive session.
+
 ## 2026-12-10 — Manus (controller support)
 
 - Changed: Added standard-mapping gamepad support to `index.html`: left stick for analog movement (stick magnitude scales speed), right stick for look with a deadzone and aim curve, RT fire, LT scope, A jump, B slide, X reload, Y weapon locker, LB/RB frag/smoke, View medkit, D-pad weapon switching, RS click for sniper zoom, and Start to pause/resume. Added full menu navigation with the D-pad/stick and A/B plus a visible focus ring, controller status/mapping text in Controls, connect/disconnect toasts, and rumble on fire and damage. Pointer lock now falls back cleanly when a controller resumes or closes the weapon locker.

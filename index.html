@@ -286,6 +286,7 @@ body.play #vrFloat{display:block}
   <button class="mbtn big alt" id="bMP">MULTIPLAYER</button>
   <button class="mbtn" id="bShop">GUN SHOP</button>
   <button class="mbtn" id="bCtl">CONTROLS</button>
+  <button class="mbtn" id="bFull" type="button" aria-pressed="false">FULLSCREEN: OFF</button>
   <button class="mbtn" id="bGameSettings" style="display:none">GAMEPLAY</button>
   <button class="mbtn ghost" id="bQuit">QUIT TO MENU</button>
  </div>
@@ -970,7 +971,7 @@ let noLock=TOUCH,everLocked=false;
 const locked=()=>document.pointerLockElement===renderer.domElement||noLock||pad.on;
 function enterGame(){
   document.getElementById('over').style.display='none';
-  if(TOUCH){try{const d=document.documentElement,r0=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(r0&&r0.catch)r0.catch(()=>{})}catch(e){}try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
+  if(TOUCH){if(fsPref!==false)fsRequest(true);try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
   try{const r=renderer.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{if(!everLocked)noLock=true})}catch(e){noLock=true}
   menu.style.display="none";
   setTimeout(()=>{
@@ -980,8 +981,43 @@ function enterGame(){
     document.body.style.cursor=noLock&&!TOUCH&&menu.style.display==="none"?"crosshair":"";if(noLock&&!TOUCH&&menu.style.display==="none")toast('MOUSE NEAR EDGES OR ARROW KEYS = LOOK');
   },400);
 }
+// ===== fullscreen (desktop, mobile and the VR desktop mirror) =====
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||document.msFullscreenElement||null;
+const isIOS=()=>/iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function fsRequest(quiet){
+  if(fsEl())return true;
+  const d=document.documentElement;
+  try{
+    let r=null;
+    if(d.requestFullscreen){try{r=d.requestFullscreen({navigationUI:'hide'})}catch(_e){r=d.requestFullscreen()}}
+    else if(d.webkitRequestFullscreen)r=d.webkitRequestFullscreen();
+    else if(d.msRequestFullscreen)r=d.msRequestFullscreen();
+    else{if(!quiet)toast(isIOS()?'ON iPHONE, USE SHARE > ADD TO HOME SCREEN FOR FULLSCREEN':'FULLSCREEN IS NOT SUPPORTED IN THIS BROWSER');return false}
+    if(r&&r.catch)r.catch(()=>{if(!quiet)toast('FULLSCREEN WAS BLOCKED')});
+    return true;
+  }catch(e){if(!quiet)toast('FULLSCREEN WAS BLOCKED');return false}
+}
+function fsExit(){
+  try{
+    if(document.exitFullscreen){const r=document.exitFullscreen();if(r&&r.catch)r.catch(()=>{})}
+    else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+    else if(document.msExitFullscreen)document.msExitFullscreen();
+  }catch(e){}
+}
+let fsPref=TOUCH;
+function toggleFullscreen(){if(fsEl()){fsPref=false;fsExit()}else{fsPref=true;fsRequest(false)}}
+function fsSync(){
+  const on=!!fsEl();fsPref=on;const b=document.getElementById('bFull');
+  if(b){b.textContent='FULLSCREEN: '+(on?'ON':'OFF');b.setAttribute('aria-pressed',on?'true':'false')}
+}
+document.addEventListener('fullscreenchange',fsSync);
+document.addEventListener('webkitfullscreenchange',fsSync);
+document.addEventListener('msfullscreenchange',fsSync);
+fsSync();fsPref=TOUCH;
+
 document.addEventListener("pointerlockerror",()=>{if(!everLocked){noLock=true;document.body.style.cursor="crosshair"}});
 addEventListener("keydown",e=>{if(e.code==="Escape"&&noLock){showMenu();document.body.style.cursor="";for(const k in keys)keys[k]=false}});
+addEventListener("keydown",e=>{if(e.code==="KeyF"&&!e.repeat&&menu.style.display==="none"&&!wopen&&!overOn&&!Object.values(KB).includes("KeyF")){e.preventDefault();toggleFullscreen()}});
 addEventListener("blur",()=>{for(const k in keys)keys[k]=false;firing=false});
 document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement!==renderer.domElement&&!wopen&&!overOn){showMenu();for(const k in keys)keys[k]=false}});
 addEventListener("resize",fit);
@@ -1933,7 +1969,7 @@ const KN={fwd:'Move forward',left:'Move left',back:'Move back',right:'Move right
 const kname=c=>({Space:'Space',ShiftLeft:'L-Shift',ShiftRight:'R-Shift',ControlLeft:'L-Ctrl',ControlRight:'R-Ctrl',AltLeft:'L-Alt',AltRight:'R-Alt'})[c]||c.replace(/^Key|^Digit|^Numpad/,'');
 const cp=document.getElementById('ctlPanel');let capt=null;
 function saveKB(){try{localStorage.setItem('vfpsKB',JSON.stringify(KB))}catch(e){}}
-function drawHelp(){const k=kname;document.getElementById('kctl').innerHTML='<kbd>'+k(KB.fwd)+' '+k(KB.left)+' '+k(KB.back)+' '+k(KB.right)+'</kbd> run &nbsp; <kbd>Mouse</kbd> look<br><kbd>1</kbd> gun &nbsp; <kbd>2</kbd> melee &nbsp; <kbd>3</kbd> frag &nbsp; <kbd>4</kbd> smoke &nbsp; <kbd>5</kbd> medkit &nbsp; <kbd>6</kbd> weapon locker<br><kbd>'+k(KB.jump)+'</kbd> jump &nbsp; <kbd>'+k(KB.slide)+'</kbd> slide &nbsp; <kbd>Click</kbd> attack / fire &nbsp; <kbd>R</kbd> reload &nbsp; <kbd>'+k(KB.weapons)+'</kbd> locker<br><kbd>Pad</kbd> left stick move &middot; right stick look &middot; RT fire &middot; LT scope &middot; A jump &middot; B slide &middot; X reload &middot; Y locker &middot; Start pause'}
+function drawHelp(){const k=kname;document.getElementById('kctl').innerHTML='<kbd>'+k(KB.fwd)+' '+k(KB.left)+' '+k(KB.back)+' '+k(KB.right)+'</kbd> run &nbsp; <kbd>Mouse</kbd> look<br><kbd>1</kbd> gun &nbsp; <kbd>2</kbd> melee &nbsp; <kbd>3</kbd> frag &nbsp; <kbd>4</kbd> smoke &nbsp; <kbd>5</kbd> medkit &nbsp; <kbd>6</kbd> weapon locker<br><kbd>'+k(KB.jump)+'</kbd> jump &nbsp; <kbd>'+k(KB.slide)+'</kbd> slide &nbsp; <kbd>Click</kbd> attack / fire &nbsp; <kbd>R</kbd> reload &nbsp; <kbd>'+k(KB.weapons)+'</kbd> locker &nbsp; <kbd>F</kbd> fullscreen<br><kbd>Pad</kbd> left stick move &middot; right stick look &middot; RT fire &middot; LT scope &middot; A jump &middot; B slide &middot; X reload &middot; Y locker &middot; Start pause'}
 function drawCtl(){cp.innerHTML='';
   {const r=document.createElement('div'),s=document.createElement('select');r.className='kr';r.innerHTML='<span>Graphics<br><small>'+(inGame?'Takes effect after a restart':'Reloads the game to apply')+'</small></span>';s.className='mb';
     for(const [v,n] of [['auto','Auto'],['ultra','Ultra'],['high','High'],['perf','Performance']]){const o=document.createElement('option');o.value=v;o.textContent=n;s.appendChild(o)}
@@ -2335,7 +2371,7 @@ document.querySelectorAll('#cards [data-mode]').forEach(card=>{
 
 $id('bResume').onclick=()=>{$id('bResume').textContent='RESUME';enterGame()};
 $id('bShop').onclick=()=>showScreen('shop');
-$id('bCtl').onclick=()=>showScreen('ctl');
+$id('bCtl').onclick=()=>showScreen('ctl');$id('bFull').onclick=toggleFullscreen;
 $id('bGameSettings').onclick=()=>{showScreen('gameplay');$id('optInfinite').checked=infiniteAmmo;$id('optNoReload').checked=noReload};
 $id('optInfinite').onchange=e=>{infiniteAmmo=e.target.checked;if(infiniteAmmo&&ammo[weapon])ammo[weapon].reserve=WP[weapon].reserve*2};
 $id('optNoReload').onchange=e=>{noReload=e.target.checked;cancelReload();if(noReload)for(const k in ammo)ammo[k].mag=WP[k].mag};
@@ -3250,11 +3286,12 @@ function vrItems(){
     add('MAIN MENU',()=>{document.getElementById('bMenu').click();vrOpenMenu()});
     add('EXIT VR',vrToggle,{ghost:1});
   }else if(vr.screen==='opts'){
-    it.title='OPTIONS';it.text=['Comfort settings are saved on this headset.'];
+    it.title='OPTIONS';it.text=['Comfort settings are saved on this headset.','FULLSCREEN toggles the desktop mirror only.'];
     add('TURNING: '+(vrOpt.turn==='snap'?'SNAP 30°':'SMOOTH'),()=>{vrOpt.turn=vrOpt.turn==='snap'?'smooth':'snap';vrSave()});
     add('COMFORT VIGNETTE: '+(vrOpt.vignette?'ON':'OFF'),()=>{vrOpt.vignette=!vrOpt.vignette;vrSave()});
     add('GUN HAND: '+vrOpt.hand.toUpperCase(),()=>{vrOpt.hand=vrOpt.hand==='right'?'left':'right';vrSave()});
     add('PLAY POSITION: '+(vrOpt.seated?'SEATED':'STANDING'),()=>{vrOpt.seated=!vrOpt.seated;vrSave()});
+    add('FULLSCREEN: '+(fsEl()?'ON':'OFF'),toggleFullscreen);
     add('BACK',()=>{vr.screen='main'},{ghost:1});
   }else if(vr.screen==='help'){
     it.title='VR CONTROLS';
@@ -3273,7 +3310,7 @@ function vrItems(){
     add('GUN: '+WP[equippedGun].n,()=>vrCycle(false),{sub:'Select to cycle owned guns'});
     if(owned[equippedMelee])add('MELEE: '+WP[equippedMelee].n,()=>vrCycle(true),{sub:'Select to cycle owned blades'});
     add('OPTIONS',()=>{vr.screen='opts'},{half:1});add('CONTROLS',()=>{vr.screen='help'},{half:1});
-    add('EXIT VR',vrToggle,{ghost:1});
+    add('FULLSCREEN: '+(fsEl()?'ON':'OFF'),toggleFullscreen,{half:1,ghost:1});add('EXIT VR',vrToggle,{half:1,ghost:1});
   }
   return it;
 }
