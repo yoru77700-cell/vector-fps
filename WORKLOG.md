@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (level-based adaptive NPC intelligence)
+
+- Changed: NPCs now receive intelligence levels 1–5 based on run distance, with a small random variation. Higher levels think more often, reduce aim jitter, react more reliably to hits, and can change between spray, deliberate fire, close-range rush, and retreat/range-holding behavior based on distance, weapon, and remaining health. Melee units remain committed to rush behavior rather than being overwritten by ranged tactics.
+- Why: Fixed role assignment made encounters predictable. Intelligence levels should make later enemies more adaptive without making every NPC instantly perfect.
+- Tested: Embedded script syntax check, keyboard/mouse regression, controller regression (including a successful rerun after one loader-timing race), and CRLF-aware diff checks passed with no page errors.
+- Next for Claude: Play a long live run and confirm the escalation from level 1–2 behavior to level 4–5 behavior is noticeable but fair.
+
 ## 2026-12-10 — Manus (NPC attack patterns)
 
 - Changed: Added distinct NPC roles: approximately 18% melee rushers, burst-spray attackers, and deliberate shooters. Melee units close to about 2m and strike for 14 damage; sprayers fire short bursts with cooldowns; deliberate shooters fire slower, more controlled shots. NPCs now perform a lateral dodge burst after being hit, while retaining roof-aware range movement and aim lead.
