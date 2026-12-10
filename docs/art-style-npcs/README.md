@@ -18,6 +18,17 @@ This is a more developed hero treatment of the current style, revised using the 
 
 ## NPC intelligence rank set
 
+## British and American uniform families
+
+The first and fifth ranks now have distinct uniform families so nationality-inspired silhouettes and skill level can be read at distance without bright arcade markers:
+
+| Family | Low-skill silhouette | High-skill silhouette | Visual language |
+|---|---|---|---|
+| British-inspired | [Rank 1](british-rank-1.png) | [Rank 5](british-rank-5.png) | MTP-style camouflage, tan/olive helmet cover, lighter recruit kit versus scrim-covered helmet, long radio antenna and dense commander loadout. |
+| American-inspired | [Rank 1](american-rank-1.png) | [Rank 5](american-rank-5.png) | Ranger-green/coyote uniform, plain high-cut helmet and lighter recruit silhouette versus side-rail helmet, command radio, medical pouch and premium organized kit. |
+
+The four family extremes were generated and inspected today. The image-generation daily limit stopped the middle British/American family variants before they could be generated; the existing shared rank 2–4 models remain available as the common progression, and the family-specific middle variants can be added after the limit resets.
+
 These five models map directly to the game’s current `level` range of 1–5. They share the same tactical identity but communicate increasing competence through protection, communications, optics, weapon setup and command equipment.
 
 | NPC level | Rank | Intended visual cues | Model |

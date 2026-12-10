@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (British/American uniform families)
+
+- Changed: Added British-inspired and American-inspired rank 1/rank 5 uniform variants, using MTP-style camouflage versus ranger-green/coyote kit and stronger distant silhouette differences between light recruit gear and dense command loadouts.
+- Why: The user wanted more combat-uniform variety and skill readability from afar without relying on bright markers.
+- Tested: Inspected all four 1664×2496 renders for family identity, low/high skill silhouette contrast, shared covered-face tactical identity, equipment realism and absence of copied text/watermarks.
+- Note: The daily image-generation limit allowed four of the requested family variants; middle family-specific ranks are documented as the next generation step after reset.
+
 ## 2026-12-10 — Manus (five NPC intelligence-rank models)
 
 - Changed: Added five reference-guided tactical soldier models mapped to NPC intelligence levels 1–5: recruit, trained rifleman, fireteam leader, specialist/veteran assaulter and veteran commander.

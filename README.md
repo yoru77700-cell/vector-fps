@@ -31,6 +31,7 @@ A repository-grounded 3D comparison of ten art directions is available in [`docs
 A refined, more detailed current-style enemy soldier concept is also available as [`detailed-soldier.png`](docs/art-style-npcs/detailed-soldier.png), with its editable Three.js source beside it.
 A high-detail tactical reference match is available as [`detailed-soldier-reference-match.png`](docs/art-style-npcs/detailed-soldier-reference-match.png).
 The five-level rank set is documented in [`docs/art-style-npcs/README.md`](docs/art-style-npcs/README.md), with one model for each current NPC intelligence level.
+British-inspired and American-inspired uniform-family extremes are included there for distant skill readability.
 
 ## Shared handoff
 
