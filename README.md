@@ -34,6 +34,7 @@ The five-level rank set is documented in [`docs/art-style-npcs/README.md`](docs/
 British-inspired and American-inspired uniform-family extremes are included there for distant skill readability.
 The live NPC mesh now combines those families with level 1–5 rank silhouettes and melee, spray, minigun and deliberate-fire role cues.
 A complete visual contact sheet of the model/reference set is available in [`docs/art-style-npcs/npc-models-complete-grid.png`](docs/art-style-npcs/npc-models-complete-grid.png).
+For critique, the realistic-only sheet is [`docs/art-style-npcs/npc-realistic-critique-grid.png`](docs/art-style-npcs/npc-realistic-critique-grid.png).
 
 ## Shared handoff
 

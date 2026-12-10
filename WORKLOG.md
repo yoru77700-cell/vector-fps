@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (realistic NPC critique sheet)
+
+- Changed: Added `docs/art-style-npcs/npc-realistic-critique-grid.png`, a 2520×1580 5×2 sheet containing only the 10 strongest realistic tactical renders: the reference match, five rank models and four British/American variants.
+- Why: The user wanted the stylized low-poly art studies removed so the realistic model direction could be critiqued directly.
+- Tested: Removed the low-poly detailed concept after visual review, regenerated the sheet, verified its dimensions with Pillow and inspected the final 10-image layout for clipping and distortion.
+- Next: Await critique on silhouette, realism, uniform family distinction and rank progression.
+
 ## 2026-12-10 — Manus (complete NPC model contact sheet)
 
 - Changed: Added `docs/art-style-npcs/npc-models-complete-grid.png`, a single 2508×2908 aspect-preserving 5×5 grid containing the 21 unique NPC model/reference renders.
