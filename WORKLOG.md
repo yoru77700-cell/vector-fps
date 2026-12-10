@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (NPC attack patterns)
+
+- Changed: Added distinct NPC roles: approximately 18% melee rushers, burst-spray attackers, and deliberate shooters. Melee units close to about 2m and strike for 14 damage; sprayers fire short bursts with cooldowns; deliberate shooters fire slower, more controlled shots. NPCs now perform a lateral dodge burst after being hit, while retaining roof-aware range movement and aim lead.
+- Why: All NPCs previously used the same direct-chase movement and near-identical firing loop. Encounters needed readable variety: pressure from melee, sustained spray, deliberate shots, and reactive dodging.
+- Tested: Embedded script syntax check, keyboard/mouse regression, controller regression, and CRLF-aware diff checks passed with no page errors.
+- Next for Claude: Play a live run until several enemy roles appear and tune melee visual identity or role probabilities if the mix is unclear.
+
 ## 2026-12-10 — Manus (NPC aim and navigation)
 
 - Changed: Narrowed the procedural ledge gaps to roughly 5.5–9m, preserving a meaningful jump while widening the timing sweet spot. Improved NPC aim by reducing random spread and retaining velocity lead. NPCs now choose weapon-specific ranges, orbit/strafe, retreat when too close, and clamp movement to their supporting roof so they do not blindly walk into gaps.
