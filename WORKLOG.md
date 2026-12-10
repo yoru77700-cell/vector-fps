@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (repository audit and organization)
+
+- Changed: Removed the tracked Python bytecode cache; added `.gitignore` and `.gitattributes`; added `tools/check_game.py`, `docs/asset-workflow.md`, and `tests/README.md`; documented the layout and validation commands in `README.md`. Fixed primary-gun save/load persistence, moved the boot-ready signal until after the loading screen completes, made touch movement use the actual visible movement zone, made controller disconnect handling preserve/switch to another standard controller, corrected the four-boss reset shape, and added low-noise ARIA status labels for HUD/toast/game-over output plus the sensitivity slider label.
+- Why: The whole-repository review found generated-file hygiene gaps, no repeatable repository-level check, a premature readiness signal behind test flakiness, and several concrete state/input/accessibility issues. The monolithic standalone game was retained because the authored systems are tightly coupled and a module split would add deployment risk without solving a confirmed bug.
+- Tested: `python3 tools/check_game.py`, embedded `node --check`, CRLF-aware diff check, keyboard/mouse regression, mocked standard-controller regression, mobile/coarse-pointer touch startup smoke, weapon persistence smoke, and browser startup/page-error checks; all completed without page errors.
+- Next for Claude: Consider a committed Playwright runner with hard assertions and a true readiness fixture; separately evaluate pooling transient GPU effects and pinning/vendoring PeerJS before making those larger changes.
+
 ## 2026-12-10 — Manus (opt-in local device optimization)
 
 - Changed: Added a disabled-by-default Device Optimization control in the in-game Gameplay settings. The full notice identifies the publisher/purpose, explains the local-only coarse capability fields, no transmission/no fingerprinting limits, storage/retention, refusal, withdrawal, deletion, contact route, and production legal-review limitation. An unchecked consent box and explicit “ACCEPT AND SCAN” gate the scan; the scan stores only a minimal graphics profile, affects render quality when Graphics is Auto, and never changes gameplay or input. “DISABLE & RESET” immediately clears consent and profile storage.

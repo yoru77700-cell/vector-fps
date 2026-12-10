@@ -19,6 +19,12 @@ NPC intelligence increases with distance: higher-level NPCs think more frequentl
 
 Device optimization is optional and disabled by default. From the in-game **GAMEPLAY** settings, **VIEW TERMS & ENABLE** opens the full notice before any scan can run. The scan requires an unchecked, affirmative acceptance and then reads only coarse local graphics capabilities (such as WebGL limits, pixel-ratio band, viewport band, coarse pointer/touch availability, and performance-API availability). It does not collect or transmit identifying device fingerprints, renderer strings, user-agent strings, IP addresses, or persistent identifiers. The resulting minimal graphics profile stays in local browser storage and affects render quality only. **DISABLE & RESET** withdraws consent and clears the profile; refusing has no effect on access to the game. The notice is UK GDPR/ICO-informed product wording, not legal advice or a guarantee of compliance; obtain a current privacy review before production distribution.
 
+## Repository organization and validation
+
+`index.html` remains the standalone production artifact because the game’s rendering, input, multiplayer, WebXR, and UI state are tightly coupled. `models/` contains the reviewable knife generator, exported GLB, and preview; the embedded-asset workflow is documented in [`docs/asset-workflow.md`](docs/asset-workflow.md). `tools/check_game.py` performs repeatable embedded-script, line-ending, and GLB integrity checks, while [`tests/README.md`](tests/README.md) documents the browser smoke-test matrix and local-server commands.
+
+Run the repository check from the project root with `python3 tools/check_game.py`. The deployed HTML intentionally uses CRLF line endings; `.gitattributes` records that policy, and `.gitignore` excludes generated Python caches and local tooling output.
+
 ## Shared handoff
 
 Read [`WORKLOG.md`](WORKLOG.md) before making changes. After each task, add a dated note describing what changed, why, and the next action for the other assistant. Commit the update so the other assistant can see it.

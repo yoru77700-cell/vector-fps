@@ -268,10 +268,10 @@ body.play #vrFloat{display:block}
 <g fill="#4d0505"><circle cx="12" cy="8" r="2.2"/><circle cx="88" cy="9" r="2"/><circle cx="9" cy="90" r="2"/><circle cx="91" cy="91" r="2.2"/><circle cx="50" cy="2.5" r="1.4"/></g>
 <g fill="#a31212" opacity=".85"><rect x="49.4" y="2" width="1.2" height="10" rx=".6"/><rect x="61.6" y="1" width=".9" height="7" rx=".4"/><rect x="32.6" y="1" width=".9" height="8" rx=".4"/><rect x="2" y="44.4" width="8" height="1.1" rx=".5"/><rect x="1" y="61.6" width="6" height=".9" rx=".4"/><rect x="90" y="39.5" width="9" height="1.1" rx=".5"/><rect x="92" y="57.6" width="7" height=".9" rx=".4"/></g>
 </svg></div>
-<div id="mpHud"></div><div id="feed"></div>
-<div id="hud"><div><span id="d">0 m</span><small id="b">Best 0 m</small><small id="k"></small><small id="k2"></small></div><div style="text-align:right"><span id="s">0 km/h</span><small id="t"></small></div></div>
+<div id="mpHud" role="status" aria-live="polite"></div><div id="feed" role="status" aria-live="polite"></div>
+<div id="hud" aria-label="Gameplay status"><div><span id="d">0 m</span><small id="b">Best 0 m</small><small id="k"></small><small id="k2"></small></div><div style="text-align:right"><span id="s">0 km/h</span><small id="t"></small></div></div>
 <div id="combatGauge"><div><span class="weaponSil"></span><span id="weaponReadout">ASSAULT RIFLE</span></div><div id="ammoDigits">30 <span class="reserve">/ 120</span></div><div id="magShape" class="mag-round"><span class="magFill"></span><span class="magTick"></span></div><div class="gaugeLabel" id="magLabel">MAGAZINE / RESERVE</div><div class="gaugeBars" id="ammoBars"></div><div class="gaugeBars heat" id="heatBars" style="display:none"></div><div class="quickSlots"><span>1 GUN</span><span>2 MELEE</span><span>3 FRAG ×<b id="fragCount">0</b></span><span>4 SMOKE ×<b id="smokeCount">0</b></span><span>5 MED ×<b id="medCount">0</b></span></div></div>
-<div id="cross"></div><div id="flash"></div><div id="scope"><div id="scMask"></div><svg id="scRet" viewBox="0 0 200 200"></svg><div id="scRange"></div></div><div id="toast"></div>
+<div id="cross"></div><div id="flash"></div><div id="scope"><div id="scMask"></div><svg id="scRet" viewBox="0 0 200 200"></svg><div id="scRange"></div></div><div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="touch"><div id="moveZone"></div><div id="lookZone"></div><div id="stick"><div id="knob"></div></div>
 <div class="tb" id="bJump">JUMP</div><div class="tb" id="bSlide">SLIDE</div><div class="tb" id="bScope">SCOPE</div><div class="tb" id="bFire">FIRE</div><div class="tb" id="bWp">GUN</div><div class="tb" id="bPause">II</div><div class="tb" id="bNade">FRAG</div><div class="tb" id="bSmoke">SMOKE</div><div class="tb" id="bMed">MED</div><div class="tb" id="bReload">RELOAD</div><div class="tb" id="bZoom" style="display:none">ZOOM</div></div>
 <div id="rotate">Rotate your phone to landscape to play</div>
@@ -306,7 +306,7 @@ body.play #vrFloat{display:block}
  <div class="scr" id="mCtl"><h2>CONTROLS</h2>
   <p id="tctl" style="display:none">Left thumb: move. Right thumb: drag to look. Buttons: JUMP, SLIDE, FIRE, SCOPE, GUN, FRAG, SMOKE and MED.</p>
   <p id="kctl"></p><p id="pctl">CONTROLLER: connect a gamepad and press any button. Left stick move, right stick look, RT fire, LT scope, A jump, B slide, X reload, Y weapon locker, LB frag, RB smoke, View medkit, D-pad switch weapons, RS click sniper zoom, Start pause.</p><div id="ctlPanel"></div>
-  <p>Look sensitivity <input type="range" id="sens" min="0.4" max="3" step="0.1" value="1" style="vertical-align:middle"></p>
+  <p><label for="sens">Look sensitivity</label> <input type="range" id="sens" min="0.4" max="3" step="0.1" value="1" style="vertical-align:middle"></p>
   <button class="mbtn ghost" data-back>BACK</button></div>
  <div class="scr" id="mGameplay"><h2>RUN GAMEPLAY</h2><p class="mpnote">These options apply to this run only.</p><label class="kr"><span>Infinite ammo</span><input id="optInfinite" type="checkbox"></label><label class="kr"><span>No reload</span><input id="optNoReload" type="checkbox"></label>
   <div class="device-opt"><h3>DEVICE OPTIMIZATION</h3><p class="mpnote" id="deviceOptStatus">Inactive. No device capability scan has run.</p><button class="mbtn" id="bDeviceTerms" type="button">VIEW TERMS &amp; ENABLE</button><button class="mbtn ghost" id="bDeviceDisable" type="button" style="display:none">DISABLE &amp; RESET</button>
@@ -336,7 +336,7 @@ body.play #vrFloat{display:block}
   <button class="mbtn big" id="bStartMP">START MATCH</button>
   <button class="mbtn ghost" id="bLeave">LEAVE</button></div>
 </div></div>
-<div id="over"><div><h2>YOU DIED</h2><p id="overTxt"></p><button class="mbtn big" id="bRetry">RETRY</button><button class="mbtn" id="bMenu">MENU</button></div></div>
+<div id="over" role="alertdialog" aria-live="assertive"><div><h2>YOU DIED</h2><p id="overTxt"></p><button class="mbtn big" id="bRetry">RETRY</button><button class="mbtn" id="bMenu">MENU</button></div></div>
 <div id="wmenu"><button class="wclose" id="wClose" aria-label="Close">&#10005;</button><div id="wbox">
  <h1>WEAPONS</h1>
  <div id="wmain">
@@ -1602,7 +1602,7 @@ function cancelReload(){reloadT=0}
 function reload(){const w=WP[weapon],a=ammo[weapon];if(noReload||!w.mag||reloadT>0||!a||a.mag>=w.mag||(!infiniteAmmo&&a.reserve<=0))return;firing=false;scoped=false;reloadT=w.reload;toast('RELOADING')}
 function reloadStep(dt){if(reloadT<=0)return;reloadT-=dt;if(reloadT<=0){const w=WP[weapon],a=ammo[weapon],n=Math.min(w.mag-a.mag,infiniteAmmo?w.mag:a.reserve);a.mag+=n;if(!infiniteAmmo)a.reserve-=n;toast('READY')}}
 let cash=0;const bag={frag:0,smoke:0,med:0};
-try{const sv=JSON.parse(localStorage.getItem('vfpsSave')||'null');if(sv){cash=sv.cash|0;owned.pistol=sv.pistol?1:0;owned.sniper=sv.sniper?1:0;owned.ray=sv.ray?1:0;bag.frag=sv.frag|0;bag.smoke=sv.smoke|0;bag.med=sv.med|0;if(sv.melee)for(const k of meleeOrder)owned[k]=k==='knife'?1:(sv.melee[k]?1:0);if(sv.equippedMelee&&owned[sv.equippedMelee])equippedMelee=sv.equippedMelee}else bag.med=1}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem('vfpsSave')||'null');if(sv){cash=sv.cash|0;owned.pistol=sv.pistol?1:0;owned.sniper=sv.sniper?1:0;owned.ray=sv.ray?1:0;bag.frag=sv.frag|0;bag.smoke=sv.smoke|0;bag.med=sv.med|0;if(sv.melee)for(const k of meleeOrder)owned[k]=k==='knife'?1:(sv.melee[k]?1:0);if(sv.equippedMelee&&owned[sv.equippedMelee])equippedMelee=sv.equippedMelee;if(sv.equippedGun&&WP[sv.equippedGun]&&!WP[sv.equippedGun].melee&&owned[sv.equippedGun])equippedGun=sv.equippedGun}else bag.med=1}catch(e){}
 try{localStorage.removeItem('vfpsMini')}catch(e){}
 const wm=document.getElementById('wmenu'),$w=i=>document.getElementById(i),WK=Object.keys(WP);
 let wi=0,wLast=0,pv=null,pvRun=false;
@@ -1672,7 +1672,7 @@ const mFrag=L(0x3a3f35),mSmk=L(0x9aa0a8),mCoin=PM({color:0xffc830,metalness:.9,r
 const spm=[0xffffff,0xd8d0b0,0x1c2c4a,0xffb347].map(c=>new THREE.MeshBasicMaterial({color:c,fog:false}));
 let nadeCd=0,saveDirty=false,saveT=2;
 const zs=()=>scoped&&SC[weapon].type!=='none'?scopeSens():1;
-function saveGame(){if(net.started&&mode==='dm')return;try{const melee={};for(const k of meleeOrder)melee[k]=owned[k];localStorage.setItem('vfpsSave',JSON.stringify({cash,pistol:owned.pistol,sniper:owned.sniper,ray:owned.ray,frag:bag.frag,smoke:bag.smoke,med:bag.med,melee,equippedMelee}))}catch(e){}}
+function saveGame(){if(net.started&&mode==='dm')return;try{const melee={};for(const k of meleeOrder)melee[k]=owned[k];localStorage.setItem('vfpsSave',JSON.stringify({cash,pistol:owned.pistol,sniper:owned.sniper,ray:owned.ray,frag:bag.frag,smoke:bag.smoke,med:bag.med,melee,equippedMelee,equippedGun}))}catch(e){}}
 function popText(x,y,z,txt,col){
   const c=document.createElement('canvas');c.width=160;c.height=48;const g=c.getContext('2d');g.font='bold 34px Courier New,monospace';g.textAlign='center';
   g.fillStyle='#000';g.fillText(txt,82,38);g.fillStyle=col;g.fillText(txt,80,36);
@@ -1787,7 +1787,7 @@ function bossSpot(zt){
   if(arena()){for(let k=0;k<12;k++){const a=Math.random()*6.283,r=8+Math.random()*18,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-p.x,z-p.z)>12)return{x,y:0,z}}return{x:0,y:0,z:0}}
   for(let z=zt;z>zt-70;z-=8)for(const b of boxes)if(b.own&&z>b.z1+6&&z<b.z2-6)return{x:(b.x1+b.x2)/2+(Math.random()-.5)*4,y:b.y2,z};return null}
 let bossLv=[0,0,0,0];
-try{const a=JSON.parse(localStorage.getItem('vfpsBossLv')||'null');if(Array.isArray(a))bossLv=[0,1,2,3].map(i=>Math.min(10,Math.max(0,a[i]|0)))}catch(e){}
+try{const a=JSON.parse(localStorage.getItem('vfpsBossLv')||'null');if(Array.isArray(a))bossLv=[0,1,2,3].map(i=>Math.min(10,Math.max(0,(a[i]||0)|0)))}catch(e){}
 function saveBossLv(){try{localStorage.setItem('vfpsBossLv',JSON.stringify(bossLv))}catch(e){}}
 const BT=[
  {name:'THE DON',sc:1.9,hp:160,cycs:[['slam','volley','line','cross','slam','volley'],['line','slam','cross','volley','beam'],['rain','beam','slam','volley','line','cross','ring']]},
@@ -2033,7 +2033,7 @@ function drawCtl(){cp.innerHTML='';
   const inv=document.createElement('label');inv.className='kr';inv.innerHTML='<span>Invert look Y</span>';const ck=document.createElement('input');ck.type='checkbox';ck.checked=INVY;ck.onchange=()=>{INVY=ck.checked;try{localStorage.setItem('vfpsInv',INVY?'1':'0')}catch(e){}};inv.appendChild(ck);cp.appendChild(inv);
   const note=document.createElement('p');note.style.cssText='font-size:12px;opacity:.7;margin:6px 0';note.textContent='Left click shoots, right click scopes. Esc cancels a rebind.';cp.appendChild(note);
   const rs=document.createElement('button');rs.className='mb';rs.textContent='Reset to defaults';rs.onclick=()=>{Object.assign(KB,KBD);saveKB();drawCtl();drawHelp()};cp.appendChild(rs);
-  const rb=document.createElement('button');rb.className='mb';rb.style.marginLeft='8px';rb.textContent='Reset boss levels';rb.onclick=()=>{bossLv=[0,0,0];saveBossLv();rb.textContent='Done'};cp.appendChild(rb)}
+  const rb=document.createElement('button');rb.className='mb';rb.style.marginLeft='8px';rb.textContent='Reset boss levels';rb.onclick=()=>{bossLv=BT.map(()=>0);saveBossLv();rb.textContent='Done'};cp.appendChild(rb)}
 cp.onclick=e=>e.stopPropagation();
 addEventListener('keydown',e=>{if(!capt)return;e.preventDefault();e.stopImmediatePropagation();
   if(e.code!=='Escape'){const old=KB[capt];for(const a in KB)if(a!==capt&&KB[a]===e.code)KB[a]=old;KB[capt]=e.code;saveKB();drawHelp()}
@@ -2046,13 +2046,13 @@ function lookBy(dx,dy){const ss=zs()*.0055*SENS;look.yaw-=dx*ss;look.pitch=clamp
 if(TOUCH){
   const $=id=>document.getElementById(id),T=$('touch');
   T.style.display='block';$('kctl').style.display='none';$('tctl').style.display='block';
-  const base=$('stick'),knob=$('knob'),MAXR=55,tr={};
+  const base=$('stick'),knob=$('knob'),moveZone=$('moveZone'),MAXR=55,tr={};
   const act={bJump:()=>{jumpBuf=.15},bSlide:()=>{slideBuf=.3;if(grounded)startSlide()},bScope:()=>{scoped=!scoped},bReload:reload,
     bNade:()=>throwNade('frag'),bSmoke:()=>throwNade('smoke'),bMed:()=>useMed(),bZoom:()=>{zoomI=1-zoomI},bWp:()=>{wopen?closeW():openW()},
     bPause:()=>{showMenu();joy.x=0;joy.y=0;firing=false;scoped=false}};
   // left lower area = move stick, buttons = actions, everything else = look
   function roleOf(t){const b=t.target.closest&&t.target.closest('.tb');if(b)return{r:'btn',b};
-    if(t.clientX<innerWidth*.42&&t.clientY>innerHeight*.25)return{r:'move'};return{r:'look'}}
+    const mr=moveZone.getBoundingClientRect();if(t.clientX>=mr.left&&t.clientX<=mr.right&&t.clientY>=mr.top&&t.clientY<=mr.bottom)return{r:'move'};return{r:'look'}}
   T.addEventListener('touchstart',e=>{e.preventDefault();
     for(const t of e.changedTouches){const o=roleOf(t);o.x=o.ox=t.clientX;o.y=o.oy=t.clientY;tr[t.identifier]=o;
       if(o.r==='move'){base.style.display='block';base.style.left=o.ox+'px';base.style.top=o.oy+'px';knob.style.transform='translate(0,0)'}
@@ -2186,7 +2186,7 @@ function padPoll(dt){
   }else if(pad.fire){pad.fire=false;firing=false}
 }
 addEventListener('gamepadconnected',e=>{pad.gp=e.gamepad;if(!pad.on){pad.on=true;toast('CONTROLLER CONNECTED');padStatus()}});
-addEventListener('gamepaddisconnected',()=>{pad.gp=null;if(pad.on){pad.on=false;pad.move.x=pad.move.y=pad.look.x=pad.look.y=0;pad.fire=false;pad.sprint=false;firing=false;padStatus();toast('CONTROLLER DISCONNECTED')}});
+addEventListener('gamepaddisconnected',e=>{if(pad.gp&&e.gamepad&&e.gamepad.index!==pad.gp.index)return;const next=[...(navigator.getGamepads?navigator.getGamepads():[])].find(g=>g&&g.connected&&g.mapping==='standard');if(next){pad.gp=next;pad.prev=[];padStatus();toast('CONTROLLER SWITCHED');return}pad.gp=null;if(pad.on){pad.on=false;pad.move.x=pad.move.y=pad.look.x=pad.look.y=0;pad.fire=false;pad.sprint=false;firing=false;padStatus();toast('CONTROLLER DISCONNECTED')}});
 padStatus();
 
 // ===== per-gun scopes =====
@@ -3671,7 +3671,7 @@ if(window.__vfps)window.__vfps.stage='world built';
 desktopFrame=requestAnimationFrame(loop);vrInit();
 // ===== loading screen =====
 (async()=>{
-  if(window.__vfps){window.__vfps.stage='loading screen';window.__vfps.booted=true}
+  if(window.__vfps)window.__vfps.stage='loading screen'
   const fill=document.getElementById("ldFill"),txt=document.getElementById("ldTxt"),tip=document.getElementById("ldTip"),ld=document.getElementById("loader");
   const tips=["Controller ready: left stick moves, right stick looks, RT fires, LT scopes.","Jump over crates and vents. Slide under the yellow gas pipes with C.","Anything red sends you back to your last blue checkpoint.","Hold right-click to scope in. Scoped shots are perfectly accurate.","Headshots deal triple damage; upper-body hits deal double.","Heavy gunners spray fast, weak bursts. Keep moving.","Dodge incoming fire by jumping, sliding or sidestepping."];
   const sleep=ms=>new Promise(r=>setTimeout(r,ms)),frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,30)));
@@ -3683,7 +3683,7 @@ desktopFrame=requestAnimationFrame(loop);vrInit();
     await frame();try{steps[i][1]()}catch(err){console.error('Startup step failed: '+steps[i][0],err);txt.textContent='RECOVERING DISPLAY'}await sleep(35);
   }
   fill.style.width="100%";txt.textContent="READY";await sleep(400);
-  ld.style.opacity=0;setTimeout(()=>ld.remove(),190);
+  ld.style.opacity=0;setTimeout(()=>{ld.remove();if(window.__vfps){window.__vfps.stage='ready';window.__vfps.booted=true}},190);
 })();
 setTimeout(()=>{const ld=document.getElementById('loader');if(ld){console.error('Startup loader watchdog released the screen');ld.style.opacity=0;setTimeout(()=>ld.remove(),550)}},10000);
 }).catch(err=>{console.error('Game startup failed',err);const ld=document.getElementById('loader'),txt=document.getElementById('ldTxt'),tip=document.getElementById('ldTip'),fill=document.getElementById('ldFill');if(txt)txt.textContent='GAME COULD NOT START';if(tip)tip.textContent='Startup error: '+(err&&err.message?err.message:'unknown error')+'. Refresh to retry.';if(fill){fill.style.width='100%';fill.style.background='#e75b54'}if(ld&&!document.getElementById('ldRetry')){const b=document.createElement('button');b.id='ldRetry';b.className='mbtn big';b.textContent='RETRY';b.onclick=()=>location.reload();ld.querySelector('div').appendChild(b)}});

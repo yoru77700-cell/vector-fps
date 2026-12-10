@@ -1,0 +1,10 @@
+# The deployed standalone HTML is intentionally CRLF-preserved.
+index.html text eol=crlf
+
+# Authored documentation and tooling use LF.
+*.md text eol=lf
+*.py text eol=lf
+
+# Binary assets are never rewritten as text.
+*.glb binary
+*.png binary
