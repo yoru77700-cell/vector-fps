@@ -886,11 +886,11 @@ function buildOne(first){
 function cullList(l,lim,k){for(let i=l.length-1;i>=0;i--){const q=l[i];if((k?q.z:q.z1)>lim){if(q.m){scene.remove(q.m);q.own&&q.m.geometry.dispose()}l.splice(i,1)}}}
 function cull(){if(mode!=='endless')return;const lim=Math.max(p.z,rp.z)+80;cullList(boxes,lim);cullList(decor,lim);cullList(haz,lim);cullList(cps,lim,1)}
 const p={x:0,y:0,z:0,vx:0,vy:0,vz:0},look={yaw:0,pitch:0};
-let inv=0,slideBuf=0,stunT=-5,shake=0,lastGround=0,grounded=false,sliding=false,slideT=0,coyote=0,jumpBuf=0,eye=STAND-.15,time=0,fr=0;
+let inv=0,slideBuf=0,stunT=-5,shake=0,lastGround=0,grounded=false,sliding=false,slideT=0,coyote=0,jumpBuf=0,eye=STAND-.15,time=0,fr=0,stamina=100,staminaDelay=0;
 const keys={};
 function reset(){
   [boxes,decor,haz].forEach(l=>{l.forEach(q=>{scene.remove(q.m);q.own&&q.m.geometry.dispose()});l.length=0});cps.length=0;
-  cz=10;cy=0;cx=0;dist=0;bn=0;deaths=0;kills=0;hp=100;rp={x:0,y:0,z:0};genBuilding(true);while(cz>-GEN)genBuilding();
+  cz=10;cy=0;cx=0;dist=0;bn=0;deaths=0;kills=0;hp=100;stamina=100;staminaDelay=0;rp={x:0,y:0,z:0};genBuilding(true);while(cz>-GEN)genBuilding();
   Object.assign(p,{x:0,y:.01,z:0,vx:0,vy:0,vz:0});look.yaw=0;sliding=false;time=0;lastGround=0;grounded=false;
 }
 function hit(h){
@@ -907,7 +907,7 @@ function die(){
   if(mode==='night'){gameOver();return}
   if(mode==='dm'||mode==='coop'){if(!net.dead)mpDie();return}
   if(dist>best){best=dist;try{localStorage.setItem("vfpsBest",best)}catch(e){}}
-  deaths++;hp=100;inv=1.5;clearEnemies();Object.assign(p,{x:rp.x,y:rp.y+.01,z:rp.z,vx:0,vy:0,vz:0});
+  deaths++;hp=100;inv=1.5;stamina=100;staminaDelay=0;clearEnemies();Object.assign(p,{x:rp.x,y:rp.y+.01,z:rp.z,vx:0,vy:0,vz:0});
   sliding=false;look.yaw=0;look.pitch=0;lastGround=rp.y;grounded=false;
   flashEl.style.transition="none";flashEl.style.opacity=.55;
   requestAnimationFrame(()=>{flashEl.style.transition="opacity .6s";flashEl.style.opacity=0});
@@ -916,7 +916,10 @@ function step(dt){
   stunT-=dt;inv-=dt;shake=Math.max(0,shake-dt);const st=stunT>0,f=st?0:clamp((keys[KB.fwd]?1:0)-(keys[KB.back]?1:0)-joy.y-pad.move.y,-1,1),s=st?0:clamp((keys[KB.right]?1:0)-(keys[KB.left]?1:0)+joy.x+pad.move.x,-1,1);
   const sy=Math.sin(look.yaw),cyw=Math.cos(look.yaw);
   let wx=-sy*f+cyw*s,wz=-cyw*f-sy*s;const wl=Math.hypot(wx,wz),im=Math.min(1,Math.hypot(f,s));if(wl>0){wx/=wl;wz/=wl}
-  const top=Math.min(9+time*.12,17)*(scoped&&SC[weapon].slow||1)*im;
+  const sprintHeld=(keys.ShiftLeft||keys.ShiftRight||pad.sprint)&&f>0&&im>.2&&!scoped&&!sliding;
+  const sprinting=sprintHeld&&grounded&&stamina>0;
+  if(sprinting){stamina=Math.max(0,stamina-12*dt);staminaDelay=.9}else{staminaDelay=Math.max(0,staminaDelay-dt);if(staminaDelay<=0)stamina=Math.min(100,stamina+10*dt)}
+  const top=Math.min(9+time*.12,17)*(sprinting?1.28:1)*(scoped&&SC[weapon].slow||1)*im;
   if(grounded)coyote=.12;else coyote-=dt;
   jumpBuf-=dt;
   if(slideBuf>0){slideBuf-=dt;if(grounded)startSlide()}
@@ -925,9 +928,9 @@ function step(dt){
     if(wl>0){const steer=Math.min(1,3.5*dt),tgt=Math.max(sp,top+1.5);p.vx+=(wx*tgt-p.vx)*steer;p.vz+=(wz*tgt-p.vz)*steer;}
     if((slideT<=0||sp<2.5)&&!hit(STAND))sliding=false;
   }else if(wl>0){
-    const acc=grounded?45:18,sp=Math.hypot(p.vx,p.vz),tgt=Math.max(top,Math.min(sp,top+6)),k=Math.min(1,acc*dt/tgt*1.6);
+    const acc=grounded?(sprinting?24:19):11,sp=Math.hypot(p.vx,p.vz),tgt=Math.max(top,Math.min(sp,top+6)),k=Math.min(1,acc*dt/tgt*1.6);
     p.vx+=(wx*tgt-p.vx)*k;p.vz+=(wz*tgt-p.vz)*k;
-  }else if(grounded){const k=Math.max(0,1-9*dt);p.vx*=k;p.vz*=k}
+  }else if(grounded){const k=Math.max(0,1-5.5*dt);p.vx*=k;p.vz*=k}
   if(jumpBuf>0&&coyote>0&&!st){p.vy=8.6;grounded=false;coyote=0;jumpBuf=0;if(sliding&&!hit(STAND))sliding=false}
   p.vy-=22*dt;
   const H=sliding?SLIDE:STAND;
@@ -2060,7 +2063,7 @@ if(TOUCH){
 
 // ===== controller / gamepad support (standard mapping: Xbox, PlayStation, Switch Pro) =====
 const PAD_GUNS=['rifle','pistol','sniper','mini','ray'];
-const pad={on:false,id:'',gp:null,prev:[],move:{x:0,y:0},look:{x:0,y:0},fire:false,navDir:0,navT:0,rumbleT:0};
+const pad={on:false,id:'',gp:null,prev:[],move:{x:0,y:0},look:{x:0,y:0},fire:false,sprint:false,navDir:0,navT:0,rumbleT:0};
 const padDead=(v,d)=>Math.abs(v)<d?0:(v-Math.sign(v)*d)/(1-d);
 function padPress(i){const b=pad.gp&&pad.gp.buttons&&pad.gp.buttons[i];return !!(b&&b.pressed)}
 function padTrigger(i){const b=pad.gp&&pad.gp.buttons&&pad.gp.buttons[i];return b?(b.value||0):0}
@@ -2071,7 +2074,7 @@ function padRumble(strong,weak,ms,force){
 }
 function padStatus(){
   const el=document.getElementById('pctl');if(!el)return;
-  el.textContent=(pad.on?'CONTROLLER CONNECTED'+(pad.id?' ('+pad.id+')':'')+': ':'CONTROLLER: connect a gamepad and press any button. ')+'Left stick move, right stick look, RT fire, LT scope, A jump, B slide, X reload, Y weapon locker, LB frag, RB smoke, View medkit, D-pad switch weapons, RS click sniper zoom, Start pause.';
+  el.textContent=(pad.on?'CONTROLLER CONNECTED'+(pad.id?' ('+pad.id+')':'')+': ':'CONTROLLER: connect a gamepad and press any button. ')+'Left stick move, right stick look, L3 sprint, RT fire, LT scope, A jump, B slide, X reload, Y weapon locker, LB frag, RB smoke, View medkit, D-pad switch weapons, RS click sniper zoom, Start pause.';
 }
 function padCycleGun(d){
   const av=PAD_GUNS.filter(k=>owned[k]);if(av.length<2)return;
@@ -2126,7 +2129,7 @@ function padPoll(dt){
   let gp=null;
   try{const gs=navigator.getGamepads?navigator.getGamepads():[];for(const g of gs)if(g&&g.connected){gp=g;break}}catch(e){}
   if(!gp){
-    if(pad.on){pad.on=false;pad.gp=null;pad.move.x=pad.move.y=pad.look.x=pad.look.y=0;pad.fire=false;firing=false;scoped=false;padStatus();toast('CONTROLLER DISCONNECTED')}
+    if(pad.on){pad.on=false;pad.gp=null;pad.move.x=pad.move.y=pad.look.x=pad.look.y=0;pad.fire=false;pad.sprint=false;firing=false;scoped=false;padStatus();toast('CONTROLLER DISCONNECTED')}
     return;
   }
   pad.gp=gp;pad.id=gp.id||'';
@@ -2134,7 +2137,7 @@ function padPoll(dt){
   const prev=pad.prev,press=i=>{const b=gp.buttons&&gp.buttons[i];return !!(b&&b.pressed)},edge=i=>press(i)&&!prev[i],rel=i=>!press(i)&&!!prev[i];
   pad.prev=(gp.buttons||[]).map(b=>!!(b&&b.pressed));
   const ax=gp.axes||[],cv=v=>Math.sign(v)*Math.pow(Math.abs(v),1.45);
-  pad.move.x=padDead(ax[0]||0,.18);pad.move.y=padDead(ax[1]||0,.18);
+  pad.move.x=padDead(ax[0]||0,.18);pad.move.y=padDead(ax[1]||0,.18);pad.sprint=press(10);
   pad.look.x=cv(padDead(ax[2]||0,.16));pad.look.y=cv(padDead(ax[3]||0,.16));
   const wOpen=wopen,menuOpen=padMenuOpen();
   if(edge(9)){
@@ -2170,7 +2173,7 @@ function padPoll(dt){
   }else if(pad.fire){pad.fire=false;firing=false}
 }
 addEventListener('gamepadconnected',e=>{pad.gp=e.gamepad;if(!pad.on){pad.on=true;toast('CONTROLLER CONNECTED');padStatus()}});
-addEventListener('gamepaddisconnected',()=>{pad.gp=null;if(pad.on){pad.on=false;pad.move.x=pad.move.y=pad.look.x=pad.look.y=0;pad.fire=false;firing=false;padStatus();toast('CONTROLLER DISCONNECTED')}});
+addEventListener('gamepaddisconnected',()=>{pad.gp=null;if(pad.on){pad.on=false;pad.move.x=pad.move.y=pad.look.x=pad.look.y=0;pad.fire=false;pad.sprint=false;firing=false;padStatus();toast('CONTROLLER DISCONNECTED')}});
 padStatus();
 
 // ===== per-gun scopes =====
@@ -2906,7 +2909,7 @@ ENFX.frame=dt=>{
 #hpw b{font:900 16px/1 system-ui,Segoe UI,Arial,sans-serif;letter-spacing:.04em;min-width:30px}
 #chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;max-width:300px;font-size:11px;letter-spacing:.08em}
 #chips span{background:#0a0c14a8;border-left:2px solid #ffb866;padding:2px 7px}
-#chips span.cash{color:#ffd24a}
+#chips span.cash{color:#ffd24a}#chips span.stamina{border-left-color:#5de1ff;color:#a9f2ff}#chips span.stamina.low{border-left-color:#ff6a5a;color:#ff9b8d}
 body:not(.play) :is(#hud,#combatGauge,#cross,#xh,#hm,#dd,#kb,#dn,#bossbar,#mpHud){visibility:hidden}
 @media(pointer:coarse){#combatGauge{left:50%;right:auto;transform:translateX(-50%);width:196px;bottom:6px;padding:5px 9px;text-align:center}#combatGauge .quickSlots,#combatGauge .weaponSil{display:none}#combatGauge .gaugeBars{justify-content:center}#combatGauge #ammoDigits{font-size:18px}#combatGauge .reserve{font-size:11px}}
 @media(max-height:480px){#kb{top:64%;font-size:17px}#dd svg{transform-origin:center;scale:.75}}
@@ -2929,8 +2932,8 @@ HUDX.stats=()=>{
   const h=Math.max(0,Math.ceil(hp));
   if(h!==HUDX.hpLast){HUDX.hpLast=h;HUDX.hpFill.style.width=HUDX.hpGhost.style.width=Math.min(100,h)+'%';HUDX.hpNum.textContent=h;HUDX.hpw.classList.toggle('low',h<30)}
   const key=cash+'|'+kills+(TOUCH?'|'+bag.frag+'|'+bag.smoke+'|'+bag.med:'');
-  if(key===HUDX.key)return;HUDX.key=key;
-  HUDX.chips.innerHTML='<span class="cash">$'+cash+'</span><span>KILLS '+kills+'</span>'+(TOUCH?'<span>FRAG '+bag.frag+' · SMOKE '+bag.smoke+' · MED '+bag.med+'</span>':'');
+  if(key!==HUDX.key){HUDX.key=key;HUDX.chips.innerHTML='<span class="cash">$'+cash+'</span><span>KILLS '+kills+'</span>'+(TOUCH?'<span>FRAG '+bag.frag+' · SMOKE '+bag.smoke+' · MED '+bag.med+'</span>':'')+'<span class="stamina"></span>';HUDX.stamina=HUDX.chips.querySelector('.stamina')}
+  HUDX.stamina.textContent='STAM '+Math.ceil(stamina)+'%';HUDX.stamina.classList.toggle('low',stamina<25);
 };
 HUDX.hit=(head,kill)=>{HUDX.hm=1;HUDX.mark.className=kill?'kill':head?'head':''};
 HUDX.dmg=(t,d,isBoss)=>{

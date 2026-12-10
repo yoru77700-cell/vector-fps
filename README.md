@@ -3,6 +3,7 @@
 A single-file browser game. Open `index.html` in a modern browser to play.
 
 Keyboard/mouse, touch, and standard-mapping gamepads (Xbox, PlayStation, Switch Pro) are supported. Controller: left stick move, right stick look, RT fire, LT scope, A jump, B slide, X reload, Y weapon locker, LB frag, RB smoke, View medkit, D-pad switch weapons, RS click sniper zoom, Start pause. Menus work with the D-pad/stick and A/B.
+Movement now builds momentum more gradually and brakes more naturally. Hold Shift while moving forward to sprint; sprinting gives a 28% speed boost, drains a 100-point endurance reserve in about 8 seconds of continuous effort, then recovers after a short breath. L3 is sprint on controllers.
 
 Fullscreen is available from the main/pause menu on desktop and mobile, with `F` as an in-game shortcut. On phones the game still enters fullscreen automatically when a run starts. The VR menu also has a fullscreen toggle for the desktop mirror; the headset view is always immersive.
 

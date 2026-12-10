@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (gradual momentum and endurance sprint)
+
+- Changed: Reduced grounded acceleration from the previous arcade-like response, reduced airborne acceleration, and softened braking so speed builds and sheds more naturally. Added Shift sprint while moving forward, with a 28% speed boost, 100-point stamina reserve, roughly 8 seconds of continuous full sprint, a short 0.9s recovery delay, and 10 points/second recovery. Added L3 sprint for standard gamepads and a live stamina indicator that turns low-state red. Stamina resets on a new run or death.
+- Why: The player reached high speed too quickly and had no deliberate burst-movement choice. Sprint should feel like trained special-forces endurance: strong, useful, finite, and recoverable rather than infinite speed.
+- Tested: Embedded script syntax check, keyboard/mouse regression, controller regression after one intermittent loader-timing race, and CRLF-aware diff checks passed with no page errors.
+- Next for Claude: Play a longer run with Shift held and released to tune whether the 8-second reserve and 0.9-second recovery pause feel fair around rooftop jumps.
+
 ## 2026-12-10 — Manus (less frequent rooftop ledges)
 
 - Changed: Procedural rooftop generation now connects consecutive sections directly about 62% of the time; the remaining transitions retain the existing 5.5–9m-ish gap scaling. Updated the README to describe the reduced ledge frequency.
