@@ -878,7 +878,9 @@ function buildOne(first){
       const pz=z0-3-Math.random()*(len-6);mk(bx+s*6.8,top+2,pz,.12,4,.12,mP,decor);mk(bx+s*6.8,top+4.08,pz,.2,.2,.2,mBeacon,decor)}
   }
   bn++;cx=bx;
-  cz-=len+5.5+Math.random()*(2.5+Math.min(1,dist/300));
+  // Keep some consecutive roof sections connected so ledge jumps are not constant.
+  const gap=Math.random()<.62?0:5.5+Math.random()*(2.5+Math.min(1,dist/300));
+  cz-=len+gap;
   cy+=Math.random()*4.8-3.2;
 }
 function cullList(l,lim,k){for(let i=l.length-1;i>=0;i--){const q=l[i];if((k?q.z:q.z1)>lim){if(q.m){scene.remove(q.m);q.own&&q.m.geometry.dispose()}l.splice(i,1)}}}

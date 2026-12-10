@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (less frequent rooftop ledges)
+
+- Changed: Procedural rooftop generation now connects consecutive sections directly about 62% of the time; the remaining transitions retain the existing 5.5–9m-ish gap scaling. Updated the README to describe the reduced ledge frequency.
+- Why: A gap after every rooftop section made ledge jumps too constant. The traversal should alternate between connected combat spaces and meaningful jump encounters.
+- Tested: Embedded script syntax check, keyboard/mouse regression, controller regression, and CRLF-aware diff checks passed with no page errors.
+- Next for Claude: Play a short endless run and confirm connected sections feel natural, with enough gaps remaining to preserve traversal challenge.
+
 ## 2026-12-10 — Manus (level-based adaptive NPC intelligence)
 
 - Changed: NPCs now receive intelligence levels 1–5 based on run distance, with a small random variation. Higher levels think more often, reduce aim jitter, react more reliably to hits, and can change between spray, deliberate fire, close-range rush, and retreat/range-holding behavior based on distance, weapon, and remaining health. Melee units remain committed to rush behavior rather than being overwritten by ranged tactics.
