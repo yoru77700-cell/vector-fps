@@ -908,8 +908,8 @@ function toast(s){toastEl.textContent=s;toastEl.style.opacity=1;clearTimeout(toa
 function die(){
   if(mode==='night'){gameOver();return}
   if(mode==='dm'||mode==='coop'){if(!net.dead)mpDie();return}
-  if(mode==='endless'&&difficulty==='hard'){gameOver();return}
-  if(mode==='endless'&&difficulty==='normal'&&--lives<=0){gameOver();return}
+  if(mode==='endless'&&difficulty==='hard'){deaths++;hp=0;gameOver();return}
+  if(mode==='endless'&&difficulty==='normal'&&--lives<=0){deaths++;hp=0;gameOver();return}
   if(dist>best){best=dist;try{localStorage.setItem("vfpsBest",best)}catch(e){}}
   deaths++;hp=100;inv=1.5;stamina=100;staminaDelay=0;clearEnemies();Object.assign(p,{x:rp.x,y:rp.y+.01,z:rp.z,vx:0,vy:0,vz:0});
   sliding=false;look.yaw=0;look.pitch=0;lastGround=rp.y;grounded=false;
@@ -2919,7 +2919,7 @@ body:not(.play) :is(#hud,#combatGauge,#cross,#xh,#hm,#dd,#kb,#dn,#bossbar,#mpHud
 @media(pointer:coarse){#combatGauge{left:50%;right:auto;transform:translateX(-50%);width:196px;bottom:6px;padding:5px 9px;text-align:center}#combatGauge .quickSlots,#combatGauge .weaponSil{display:none}#combatGauge .gaugeBars{justify-content:center}#combatGauge #ammoDigits{font-size:18px}#combatGauge .reserve{font-size:11px}}
 @media(max-height:480px){#kb{top:64%;font-size:17px}#dd svg{transform-origin:center;scale:.75}}
 `;document.head.appendChild(css)}
-const HUDX={ctx:null,src:null,hm:0,kbT:0,streak:0,lastKill:-9,clock:0,key:'',hpLast:-1,ni:0,nums:[],arcs:[],v:new THREE.Vector3()};
+const HUDX={ctx:null,src:null,hm:0,kbT:0,streak:0,lastKill:-9,clock:0,key:'',hpLast:-1,stamLast:-1,ni:0,nums:[],arcs:[],v:new THREE.Vector3()};
 {
   const el=(tag,id,par,html)=>{const o=document.createElement(tag);if(id)o.id=id;if(html)o.innerHTML=html;(par||document.body).appendChild(o);return o};
   const before=document.getElementById('toast'),put=(id,html)=>{const o=el('div',id,null,html);before.parentNode.insertBefore(o,before);return o};
@@ -2937,8 +2937,8 @@ HUDX.stats=()=>{
   const h=Math.max(0,Math.ceil(hp));
   if(h!==HUDX.hpLast){HUDX.hpLast=h;HUDX.hpFill.style.width=HUDX.hpGhost.style.width=Math.min(100,h)+'%';HUDX.hpNum.textContent=h;HUDX.hpw.classList.toggle('low',h<30)}
   const key=cash+'|'+kills+(TOUCH?'|'+bag.frag+'|'+bag.smoke+'|'+bag.med:'');
-  if(key!==HUDX.key){HUDX.key=key;HUDX.chips.innerHTML='<span class="cash">$'+cash+'</span><span>KILLS '+kills+'</span>'+(TOUCH?'<span>FRAG '+bag.frag+' · SMOKE '+bag.smoke+' · MED '+bag.med+'</span>':'')+'<span class="stamina"></span>';HUDX.stamina=HUDX.chips.querySelector('.stamina')}
-  HUDX.stamina.textContent='STAM '+Math.ceil(stamina)+'%';HUDX.stamina.classList.toggle('low',stamina<25);
+  if(key!==HUDX.key){HUDX.key=key;HUDX.chips.innerHTML='<span class="cash">$'+cash+'</span><span>KILLS '+kills+'</span>'+(TOUCH?'<span>FRAG '+bag.frag+' · SMOKE '+bag.smoke+' · MED '+bag.med+'</span>':'')+'<span id="stamina" class="stamina"></span>';HUDX.stamina=HUDX.chips.querySelector('.stamina')}
+  const st=Math.ceil(stamina);if(st!==HUDX.stamLast){HUDX.stamLast=st;HUDX.stamina.textContent='STAM '+st+'%';HUDX.stamina.classList.toggle('low',st<25)}
 };
 HUDX.hit=(head,kill)=>{HUDX.hm=1;HUDX.mark.className=kill?'kill':head?'head':''};
 HUDX.dmg=(t,d,isBoss)=>{

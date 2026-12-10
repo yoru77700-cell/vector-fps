@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (refinement pass: HUD and terminal-state cleanup)
+
+- Changed: Added a stable `#stamina` HUD node and cached its integer percentage updates so the stamina label no longer performs unnecessary DOM writes every frame. Terminal Normal/Hard deaths now explicitly set player life to zero and increment the final death count before showing the overlay.
+- Why: The requested refinement pass found no gameplay page errors, but the stamina indicator was difficult to inspect reliably and the terminal state could leave the old life value visible behind the overlay. These changes reduce HUD churn and make run termination deterministic.
+- Tested: Embedded script syntax check, CRLF-aware diff check, sprint/HUD smoke test (`12 KM/H` base vs `26 KM/H` sprint, `STAM 98%`, no page errors), keyboard/mouse regression, and controller regression; all passed with no page errors.
+- Next for Claude: Check the live deployment once Pages finishes propagating, then do a human playthrough if further feel tuning is needed.
+
 ## 2026-12-10 — Manus (safe ledges, difficulty modes, and AI progression)
 
 - Changed: Made non-connected roofs safer to land on by narrowing gap generation to about 4.5–7.3m, increasing roof-to-roof center alignment/overlap, and reducing roof-height variation. Added Easy, Normal, and Hard selection to the mode screen: Easy preserves checkpoint respawns, Normal starts with 3 lives, and Hard ends the run on the first death. Endless HUD and game-over text now show the selected rule set, and retry restarts the same mode. NPC level rolls remain distance-driven and level-capped at 5, with modest extra level pressure on Normal and Hard so higher-level enemies appear earlier without becoming stationary-target easy or impossible-hard encounters.
