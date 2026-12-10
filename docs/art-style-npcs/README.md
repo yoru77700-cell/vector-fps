@@ -4,6 +4,12 @@
 
 These references use a deterministic Three.js scene built from the same proportions and visual parts as `makeEnemy()` in [`index.html`](../../index.html): low-poly legs, armored torso, shoulder spheres, helmet, visor, chest plate, pouches, boots, and the standard rifle silhouette. They are style studies, not a gameplay code change.
 
+## Refined detailed soldier
+
+[Open the detailed current-style enemy soldier render](detailed-soldier.png) · [Open the editable Three.js source](detailed-soldier.html)
+
+This is a more developed hero treatment of the current style. It keeps the game’s existing palette and low-poly silhouette language while adding segmented armor, chest fasteners, tactical pouches, harness straps, gloves, knee and elbow protection, helmet rails, visor hardware, comms, antenna, backpack, utility canisters, decals, and a detailed rifle. It is a visual concept asset and does not replace the production NPC yet.
+
 ## The ten options
 
 | # | Style | Example | For | Against |

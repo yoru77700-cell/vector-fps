@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Vector FPS refined enemy soldier</title>
+<style>html,body{margin:0;background:#0d1018}body{display:grid;place-items:center;min-height:100vh}canvas{display:block;width:1024px;height:1024px}</style>
+</head><body><script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script><script>
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x171629);scene.fog=new THREE.Fog(0x6d597d,14,30);
+const camera=new THREE.PerspectiveCamera(30,1,.1,100);camera.position.set(3.9,3.15,8.4);camera.lookAt(0,1.35,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1.5);renderer.setSize(1024,1024,false);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+const mat=(c,r=.6,m=.3,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:e?1.7:0,flatShading:false});
+const M={fabric:mat(0x26385c,.78,.28),fabricHi:mat(0x43649a,.62,.35),armor:mat(0x56688f,.34,.72),armorHi:mat(0x7185ad,.28,.78),steel:mat(0xbcc5cc,.24,.85),edge:mat(0xe3e8eb,.2,.9),dark:mat(0x151923,.75,.4),black:mat(0x0d1119,.9,.18),skin:mat(0xc9a283,.76,.08),visor:mat(0xff1408,.2,.08,0xff1408),cyan:mat(0x18d8ff,.22,.1,0x18d8ff),amber:mat(0xb56b31,.58,.12),rubber:mat(0x20252b,.93,.1),glass:mat(0x102235,.15,.25,0x083d66),strap:mat(0x121c31,.9,.25)};
+const root=new THREE.Group();root.position.y=.03;scene.add(root);
+function box(p,x,y,z,w,h,d,m,rz=0,rx=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function cyl(p,x,y,z,r,h,m,seg=10,rx=0,rz=0){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function sphere(p,x,y,z,r,m){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,10),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function strap(p,a,b,w,m=M.strap){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz),o=box(p,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,w,len,w,m);o.lookAt(new THREE.Vector3(...b));return o}
+// boots and articulated legs
+for(const s of[-1,1]){const leg=new THREE.Group();leg.position.set(s*.43,1.38,0);root.add(leg);cyl(leg,0,-.34,0,.16,.72,M.fabric,10);box(leg,0,-.7,.04,.31,.18,.43,M.black,0);box(leg,0,-.77,-.11,.3,.13,.5,M.rubber,0);box(leg,0,-.16,.025,.22,.1,.1,M.armorHi);box(leg,0,-.47,.13,.28,.16,.06,M.armor);for(let x of[-.1,.1])box(leg,x,-.76,.15,.025,.018,.25,M.steel)}
+// torso underlayer, chest armor, segmented abdominal plates
+cyl(root,0,1.18,0,.66,.98,M.fabric,8);box(root,0,1.2,-.32,.52,.64,.08,M.fabricHi);box(root,0,1.32,.18,.76,.52,.16,M.armor);box(root,0,1.5,.23,.62,.19,.08,M.armorHi);box(root,0,1.27,.245,.56,.12,.04,M.edge);for(const y of[.98,1.1,1.22])box(root,0,y,.22,.42,.075,.08,M.armorHi);
+// chest plate fasteners and central tactical panel
+for(const x of[-.27,.27])for(const y of[1.25,1.45])cyl(root,x,y,.28,.018,.025,M.edge,8,Math.PI/2);box(root,0,1.25,.32,.08,.28,.025,M.dark);for(const y of[1.17,1.27,1.37])box(root,0,y,.34,.045,.025,.025,M.cyan);
+// shoulder harness and radio straps
+strap(root,[-.48,1.75,.05],[.48,1.75,.05],.045);strap(root,[-.5,1.67,.27],[.18,1.28,.3],.035);strap(root,[.5,1.67,.27],[-.18,1.28,.3],.035);
+// pouches, magazines, utility blocks
+for(const s of[-1,1]){for(let i=0;i<2;i++){box(root,s*(.26+i*.16),.94,.32,.12,.19,.13,i?M.armor:M.dark);box(root,s*(.26+i*.16),.91,.39,.08,.025,.02,M.edge)}box(root,s*.51,1.3,.33,.13,.22,.14,M.armor);box(root,s*.51,1.16,.34,.08,.035,.025,M.cyan)}
+// arms, elbow pads, gloves, forearm armor
+for(const s of[-1,1]){const arm=new THREE.Group();arm.position.set(s*.58,1.68,0);arm.rotation.z=-s*.08;root.add(arm);cyl(arm,0,-.32,0,.13,.68,M.fabric,10);sphere(arm,0,-.06,0,.17,M.armor);box(arm,0,-.38,.09,.22,.26,.18,M.armorHi);box(arm,0,-.67,.07,.23,.23,.2,M.dark);box(arm,0,-.78,.08,.25,.14,.22,M.black);for(const x of[-.07,.07])box(arm,x,-.79,.19,.025,.025,.12,M.steel)}
+// neck, jaw guard, face, helmet shell, side rails, ear comms and visor
+cyl(root,0,1.83,0,.13,.16,M.skin,10);box(root,0,2.01,0,.42,.38,.4,M.skin);box(root,0,1.94,-.22,.34,.17,.08,M.dark);box(root,0,2.14,0,.5,.17,.48,M.helmet);box(root,0,2.28,0,.44,.13,.44,M.helmet);box(root,0,2.39,-.02,.3,.08,.28,M.armorHi);box(root,0,2.06,-.265,.34,.11,.035,M.visor);box(root,0,2.06,-.29,.2,.025,.02,M.cyan);for(const s of[-1,1]){box(root,s*.25,2.2,0,.07,.3,.42,M.armor);box(root,s*.3,2.05,-.12,.08,.16,.12,M.dark);cyl(root,s*.31,2.03,.05,.055,.13,M.cyan,8,Math.PI/2);box(root,s*.31,2.3,-.05,.025,.13,.025,M.edge)}
+// helmet camera, antenna and rear module
+box(root,0,2.34,-.23,.13,.11,.08,M.dark);box(root,0,2.34,-.28,.07,.06,.025,M.cyan);cyl(root,.17,2.46,.08,.018,.6,M.steel,8,0,-.12);sphere(root,.21,2.75,.1,.035,M.cyan);box(root,0,2.13,.25,.25,.28,.13,M.dark);box(root,0,2.2,.32,.18,.12,.04,M.cyan);
+// backpack, antenna base, side canister
+box(root,0,1.36,.43,.5,.72,.2,M.dark);box(root,0,1.52,.55,.38,.5,.08,M.armor);box(root,0,1.72,.57,.25,.12,.04,M.cyan);for(const s of[-1,1]){cyl(root,s*.31,1.25,.48,.09,.42,M.amber,10);box(root,s*.31,1.07,.47,.13,.04,.13,M.edge)}
+// detailed rifle held to the right side: receiver, handguard, magazine, optic, stock, sling, muzzle
+const gun=new THREE.Group();gun.position.set(.62,.92,-.05);gun.rotation.y=-.2;gun.rotation.z=-.06;root.add(gun);box(gun,0,0,0,.16,.18,.54,M.dark);box(gun,0,.09,-.06,.13,.04,.44,M.steel);box(gun,0,.02,-.35,.12,.12,.28,M.armor);box(gun,0,-.2,.05,.1,.34,.12,M.fabricHi);box(gun,0,-.13,.32,.13,.2,.12,M.armor);box(gun,0,-.02,.5,.18,.15,.28,M.dark);box(gun,0,.08,.65,.1,.1,.2,M.amber);cyl(gun,0,.03,-.72,.032,.76,M.steel,10,Math.PI/2);cyl(gun,0,.03,-1.08,.055,.09,M.black,10,Math.PI/2);box(gun,0,.16,-.18,.035,.06,.24,M.edge);for(const z of[-.15,-.05,.05,.15])box(gun,0,.13,z,.07,.025,.025,M.edge);box(gun,0,.18,.02,.05,.08,.2,M.glass);box(gun,0,.2,.02,.075,.025,.08,M.cyan);box(gun,0,-.27,.18,.09,.05,.18,M.black);box(gun,0,-.29,.23,.04,.04,.25,M.amber);strap(root,[.25,1.58,.28],[.8,.8,.06],.035,M.amber);
+// small decals, bolts and warning stripes
+for(const x of[-.2,.2]){cyl(root,x,1.6,.34,.018,.025,M.edge,8,Math.PI/2);box(root,x,1.7,.35,.08,.025,.015,M.amber)}
+// rooftop pedestal, lights and shadows
+const slab=box(scene,0,-.9,0,7,.18,5.8,mat(0x24283a,.95,0));slab.receiveShadow=true;const ring=new THREE.Mesh(new THREE.RingGeometry(2,3.2,40),new THREE.MeshBasicMaterial({color:0x18d8ff,transparent:true,opacity:.15,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=-.8;scene.add(ring);
+scene.add(new THREE.HemisphereLight(0xd9cfff,0x17141d,1.75));const key=new THREE.DirectionalLight(0xffb68b,3.4);key.position.set(-4,7,5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);const rim=new THREE.PointLight(0x18d8ff,2.4,10);rim.position.set(2,2.5,2);scene.add(rim);
+renderer.render(scene,camera);window.__ready=true;
+</script></body></html>

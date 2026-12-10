@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (refined detailed enemy soldier)
+
+- Changed: Added a detailed current-style 3D soldier render and editable Three.js source under `docs/art-style-npcs/`.
+- Why: The requested visual refinement needed substantially more equipment detail while preserving the game’s existing twilight low-poly identity.
+- Tested: Rendered a 1024×1024 PNG with Playwright/Chromium and visually checked the full silhouette, armor, helmet, equipment, rifle, lighting and framing.
+- Next for Claude: Treat this as the art target; production NPC geometry/material changes should follow only after the user chooses to implement it in-game.
+
 ## 2026-12-10 — Manus (Discord NPC style grid)
 
 - Changed: Added a labeled 5×2 Discord-ready PNG grid and its editable HTML layout to `docs/art-style-npcs/`.

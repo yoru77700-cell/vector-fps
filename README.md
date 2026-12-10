@@ -28,6 +28,7 @@ Run the repository check from the project root with `python3 tools/check_game.py
 ## NPC art-style comparison
 
 A repository-grounded 3D comparison of ten art directions is available in [`docs/art-style-npcs/`](docs/art-style-npcs/). The renders reuse the proportions and parts from the real `makeEnemy()` builder; the source scene and re-render command are documented there.
+A refined, more detailed current-style enemy soldier concept is also available as [`detailed-soldier.png`](docs/art-style-npcs/detailed-soldier.png), with its editable Three.js source beside it.
 
 ## Shared handoff
 
