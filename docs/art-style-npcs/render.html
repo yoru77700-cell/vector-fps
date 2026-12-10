@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vector FPS NPC art-style reference</title>
+<style>html,body{margin:0;background:#0d1018;color:#fff;font:14px monospace}body{display:grid;place-items:center;min-height:100vh}canvas{display:block;width:640px;height:640px}</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+const styles={
+  current:{name:'01-current-refined',bg:0x171629,fog:0x6d597d,ground:0x24283a,body:0x26385c,bodyHi:0x43649a,armor:0x56688f,metal:0xbcc5cc,helmet:0x2a303c,skin:0xc9a283,boot:0x14161a,visor:0xff1408,accent:0x18d8ff,rough:.6,metalness:.3,flat:false,glow:1},
+  pbr:{name:'02-stylized-pbr',bg:0x201c38,fog:0x78658e,ground:0x30304a,body:0x304f82,bodyHi:0x5b83c7,armor:0x7184b0,metal:0xd4dce5,helmet:0x394157,skin:0xd3a07e,boot:0x171b28,visor:0xff6b35,accent:0x4ae0ff,rough:.48,metalness:.55,flat:false,glow:1.2},
+  lowpoly:{name:'03-flat-low-poly-twilight',bg:0x292342,fog:0x8d6683,ground:0x41435a,body:0x334f72,bodyHi:0x4f7096,armor:0x70819a,metal:0xc9c1b0,helmet:0x353846,skin:0xb77e67,boot:0x252631,visor:0xff523a,accent:0x37bfe2,rough:1,metalness:0,flat:true,glow:.8},
+  outline:{name:'04-outlined-characters',bg:0x171426,fog:0x6a587e,ground:0x25263b,body:0x304a74,bodyHi:0x547ab4,armor:0x677ba6,metal:0xcbd4de,helmet:0x252b3a,skin:0xc59075,boot:0x10131c,visor:0xff321e,accent:0x42e6ff,rough:.7,metalness:.4,flat:false,glow:1,outline:true},
+  ps2:{name:'05-ps2-mgs',bg:0x2a2a2e,fog:0x77706d,ground:0x4b4b4b,body:0x4d5545,bodyHi:0x737a5d,armor:0x6d6e62,metal:0x9a9b91,helmet:0x3d413b,skin:0x9b735e,boot:0x242522,visor:0xd65a34,accent:0x8d9c91,rough:1,metalness:0,flat:true,glow:.4,lowres:true},
+  neon:{name:'06-neon-twilight',bg:0x120a2c,fog:0x491b7c,ground:0x181445,body:0x202c6a,bodyHi:0x344bc2,armor:0x5b2a9a,metal:0x9ab8ef,helmet:0x1d1b4d,skin:0xd06e95,boot:0x0c0c25,visor:0xff3b95,accent:0x34f9ff,rough:.3,metalness:.35,flat:false,glow:2.5},
+  noir:{name:'07-noir-orange-accent',bg:0x090b0e,fog:0x292d31,ground:0x17191d,body:0x171c22,bodyHi:0x2d3339,armor:0x3c4143,metal:0x777d7e,helmet:0x111417,skin:0x5f5148,boot:0x080a0c,visor:0xff741c,accent:0xffa52e,rough:.9,metalness:.2,flat:false,glow:1.5},
+  war:{name:'08-gritty-war-film',bg:0x252522,fog:0x77766a,ground:0x47463d,body:0x3f493b,bodyHi:0x626b52,armor:0x626456,metal:0x9b9a83,helmet:0x35382f,skin:0x9a795c,boot:0x22221d,visor:0xc25b2c,accent:0x9c8650,rough:.95,metalness:.15,flat:false,glow:.45},
+  pastel:{name:'09-pastel-vaporwave',bg:0x3b285c,fog:0xd58fc5,ground:0x71528a,body:0x5873be,bodyHi:0x8fa7f0,armor:0xc07ab8,metal:0xf4d4de,helmet:0x554b88,skin:0xf0a6a0,boot:0x3a305a,visor:0xffcf73,accent:0x72f4df,rough:.45,metalness:.25,flat:false,glow:1.4},
+  silhouette:{name:'10-graphic-silhouette',bg:0xeee4d3,fog:0xd8cbb8,ground:0xb4a38f,body:0x11151a,bodyHi:0x11151a,armor:0x11151a,metal:0x11151a,helmet:0x11151a,skin:0x11151a,boot:0x11151a,visor:0xff4b2f,accent:0x246bff,rough:1,metalness:0,flat:true,glow:.4}
+};
+const key=new URLSearchParams(location.search).get('style')||'current';
+const S=styles[key]||styles.current;
+const scene=new THREE.Scene();scene.background=new THREE.Color(S.bg);scene.fog=new THREE.Fog(S.fog,11,25);
+const camera=new THREE.PerspectiveCamera(30,1,0.1,100);camera.position.set(2.4,2.55,6.5);camera.lookAt(0,1.1,0);
+const renderer=new THREE.WebGLRenderer({antialias:!S.lowres,preserveDrawingBuffer:true});renderer.setPixelRatio(S.lowres?1:2);renderer.setSize(640,640,false);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+const mat=(color,rough=S.rough,metal=S.metalness,em=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,flatShading:S.flat,emissive:em,emissiveIntensity:S.glow});
+const M={body:mat(S.body),bodyHi:mat(S.bodyHi),armor:mat(S.armor,.38,.65),metal:mat(S.metal,.25,.82),helmet:mat(S.helmet,.65,.35),skin:mat(S.skin,.78,.08),boot:mat(S.boot,.9,.2),visor:mat(S.visor,.25,.05,S.visor),accent:mat(S.accent,.25,.05,S.accent),dark:mat(0x0b0d12,.95,.1)};
+const root=new THREE.Group();root.position.y=.05;scene.add(root);
+function box(parent,x,y,z,w,h,d,m,rot=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.z=rot;o.castShadow=o.receiveShadow=true;parent.add(o);return o}
+function cyl(parent,x,y,z,r,h,m,seg=8){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
+function sphere(parent,x,y,z,r,m){const o=new THREE.Mesh(new THREE.SphereGeometry(r, S.flat?8:14, S.flat?6:10),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
+function outline(group){if(!S.outline)return;const shell=group.clone();shell.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshBasicMaterial({color:0x070812,side:THREE.BackSide});o.scale.multiplyScalar(1.075)}});root.add(shell)}
+// Proportions mirror makeEnemy(): legs, armored torso, shoulder spheres, helmet/head, visor, rifle.
+const lL=new THREE.Group(),lR=new THREE.Group(),aL=new THREE.Group(),aR=new THREE.Group();lL.position.set(-.5,1.62,0);lR.position.set(.5,1.62,0);aL.position.set(-.5,1.62,0);aR.position.set(.5,1.62,0);root.add(lL,lR,aL,aR);
+cyl(lL,0,-.4,0,.15,.8,M.body,6);cyl(lR,0,-.4,0,.15,.8,M.body,6);box(lL,0,-.78,.05,.3,.16,.38,M.boot);box(lR,0,-.78,.05,.3,.16,.38,M.boot);
+cyl(aL,0,-.35,0,.11,.75,M.body,6);cyl(aR,0,-.35,0,.11,.75,M.body,6);box(aL,0,-.72,0,.2,.2,.22,M.boot);box(aR,0,-.72,0,.2,.2,.22,M.boot);
+// rifle held low-forward, matching the standard NPC's weapon silhouette
+box(aR,0,-.8,0,.1,.7,.14,M.metal);box(aR,0,-.78,-.16,.06,.22,.08,M.bodyHi);box(aR,0,-.7,.1,.05,.35,.06,M.metal);box(aR,0,-.74,-.4,.07,.08,.22,M.dark);cyl(aR,0,-.74,-.66,.035,.5,M.metal,8);
+// torso, collar, shoulders, neck, head, helmet and visor
+cyl(root,0,1.2,0,.65,.95,M.body,4);cyl(root,0,1.77,0,.17,.14,M.bodyHi,6);cyl(root,0,.8,0,.45,.1,M.boot,4);
+sphere(root,-.5,1.62,0,.17,M.body);sphere(root,.5,1.62,0,.17,M.body);cyl(root,0,1.72,0,.09,.14,M.skin,6);box(root,0,1.9,0,.4,.36,.4,M.skin);box(root,0,2.03,0,.44,.1,.44,M.helmet);box(root,0,2.15,0,.44,.16,.44,M.helmet);box(root,0,2.0,-.26,.12,.2,.06,M.accent);box(root,0,1.93,.215,.36,.07,.035,M.visor);
+// visual armor/decorative pieces exactly corresponding to makeEnemy's chest and pouches
+box(root,0,1.36,.2,.56,.38,.12,M.armor);box(root,-.14,1.45,.265,.1,.035,.02,M.accent);for(const x of[-.17,0,.17])box(root,x,1.0,.18,.13,.15,.09,M.bodyHi);box(root,0,1.34,-.25,.42,.46,.16,M.helmet);box(root,-.53,1.72,0,.26,.13,.3,M.armor);box(root,.53,1.72,0,.26,.13,.3,M.armor);
+outline(root);
+// rooftop plinth and lighting
+const slab=box(scene,0,-.92,0,6,.18,5,mat(S.ground,.95,0));slab.receiveShadow=true;
+const hemi=new THREE.HemisphereLight(0xd9cfff,0x17141d,1.7);scene.add(hemi);const keyLight=new THREE.DirectionalLight(0xffb68b,2.7);keyLight.position.set(-4,7,5);keyLight.castShadow=true;keyLight.shadow.mapSize.set(1024,1024);scene.add(keyLight);const rim=new THREE.PointLight(S.accent,S.glow*1.3,9);rim.position.set(2,2,2);scene.add(rim);
+const ring=new THREE.Mesh(new THREE.RingGeometry(1.8,2.7,32),new THREE.MeshBasicMaterial({color:S.accent,transparent:true,opacity:.16,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=-.81;scene.add(ring);
+renderer.render(scene,camera);window.__ready={key,name:S.name};
+</script>
+</body>
+</html>

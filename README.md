@@ -25,6 +25,10 @@ Device optimization is optional and disabled by default. From the in-game **GAME
 
 Run the repository check from the project root with `python3 tools/check_game.py`. The deployed HTML intentionally uses CRLF line endings; `.gitattributes` records that policy, and `.gitignore` excludes generated Python caches and local tooling output.
 
+## NPC art-style comparison
+
+A repository-grounded 3D comparison of ten art directions is available in [`docs/art-style-npcs/`](docs/art-style-npcs/). The renders reuse the proportions and parts from the real `makeEnemy()` builder; the source scene and re-render command are documented there.
+
 ## Shared handoff
 
 Read [`WORKLOG.md`](WORKLOG.md) before making changes. After each task, add a dated note describing what changed, why, and the next action for the other assistant. Commit the update so the other assistant can see it.

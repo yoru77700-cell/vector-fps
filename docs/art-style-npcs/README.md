@@ -1,0 +1,40 @@
+# 3D NPC art-style comparison
+
+These references use a deterministic Three.js scene built from the same proportions and visual parts as `makeEnemy()` in [`index.html`](../../index.html): low-poly legs, armored torso, shoulder spheres, helmet, visor, chest plate, pouches, boots, and the standard rifle silhouette. They are style studies, not a gameplay code change.
+
+## The ten options
+
+| # | Style | Example | For | Against |
+|---|---|---|---|---|
+| 1 | Current look, refined | [Open render](current.png) | Keeps the purple twilight, fog, red visor, blue armor and existing visual language; no major art rework. | The block-built NPC remains somewhat generic, and the dark body can disappear into the twilight fog. |
+| 2 | Stylized PBR | [Open render](pbr.png) | Preserves the current lighting and material depth while giving the armor cleaner, more readable color separation. | Requires a careful pass over facade and NPC materials so the world and characters still belong together. |
+| 3 | Flat low-poly twilight | [Open render](lowpoly.png) | Cheapest and clearest on phones and in VR; flat faces reinforce the procedural rooftop construction. | Gives up some of the premium PBR feel and depends heavily on disciplined palette and lighting. |
+| 4 | Outlined characters | [Open render](outline.png) | Makes enemies, bosses and the player readable against purple fog immediately, especially during jumps and boss fights. | Outline geometry or an extra pass costs performance and can shimmer in VR. |
+| 5 | PS2 / Metal Gear-inspired | [Open render](ps2.png) | Fits the existing monospace military HUD, chunky animation and tactical tone; fog naturally supports the era. | Lower-detail shading can be tiring in VR and discards some of the existing material work. |
+| 6 | Neon twilight | [Open render](neon.png) | Pushes the game’s existing purple sky into a strong night identity and makes enemies visually memorable. | Bloom and emissive lighting are expensive on mobile, and neon can compete with red hazards and blue checkpoints. |
+| 7 | Noir with orange accent | [Open render](noir.png) | Very readable: orange visors and enemy accents stand out while hazards remain red and checkpoints blue. | Dark scenes can be difficult on dim phone screens and lose some of the current sunset atmosphere. |
+| 8 | Gritty war-film grade | [Open render](war.png) | Mostly a material/color-grade change, so it can be tested without rebuilding the NPC silhouette. | The muted palette can clash with the brighter HUD and the more playful boss designs. |
+| 9 | Pastel vaporwave | [Open render](pastel.png) | Distinctive, approachable and visually strong against the rooftop sky; armor color blocks are easy to recognize. | Softer colors reduce hazard contrast and do not naturally match the tactical military UI. |
+| 10 | Graphic silhouette | [Open render](silhouette.png) | Maximum readability and very low rendering cost; ideal for weak devices and high-speed traversal. | It throws away most of the existing PBR and twilight detail, making it the biggest departure. |
+
+## Recommendation for this game
+
+The best fit is **2 + 4**, with **3 as the automatic low-end fallback**:
+
+- Keep the purple-magenta twilight sky, orange sun, fog, red hazards and blue checkpoints.
+- Simplify and slightly saturate facade and NPC materials rather than replacing the world.
+- Use a warm orange/red enemy visor and restrained warm armor accents so NPCs separate from the purple background without stealing the hazard color.
+- Add an optional, carefully tuned character outline only if a VR and low-end performance test confirms it is stable.
+- Switch to flat low-poly shading on weaker device profiles, while preserving the same silhouette and gameplay hit zones.
+
+This recommendation is tailored to the repository’s existing procedural boxes, Three.js rendering, phone target and VR path. It improves enemy readability without requiring an architectural split or a replacement character system.
+
+## Re-rendering
+
+From the repository root:
+
+```bash
+python3 tools/render_npc_styles.py
+```
+
+The renderer uses the local `render.html` scene and writes the ten PNGs in this directory. The source scene is intentionally separate from `index.html` so this comparison does not alter gameplay or production assets.

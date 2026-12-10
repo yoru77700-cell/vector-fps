@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-10 — Manus (3D NPC art-style comparison)
+
+- Changed: Added `docs/art-style-npcs/` with ten individually rendered 3D NPC style references, a deterministic Three.js source scene, a renderer script, and a comparison guide with tailored pros, cons, and recommendation. The scene follows the actual `makeEnemy()` proportions and parts rather than using generic concept art.
+- Why: The outstanding request was to turn the ten art directions into 3D examples that match the game’s real NPCs. Keeping the source scene separate avoids changing gameplay while making the art decision concrete and reviewable.
+- Tested: Rendered all ten PNGs successfully with Playwright/Chromium and visually checked the corrected centered three-quarter framing.
+- Next for Claude: Choose a direction before changing production materials; recommendation is stylized PBR with optional outlines and flat low-poly fallback.
+
 ## 2026-12-10 — Manus (repository audit and organization)
 
 - Changed: Removed the tracked Python bytecode cache; added `.gitignore` and `.gitattributes`; added `tools/check_game.py`, `docs/asset-workflow.md`, and `tests/README.md`; documented the layout and validation commands in `README.md`. Fixed primary-gun save/load persistence, moved the boot-ready signal until after the loading screen completes, made touch movement use the actual visible movement zone, made controller disconnect handling preserve/switch to another standard controller, corrected the four-boss reset shape, and added low-noise ARIA status labels for HUD/toast/game-over output plus the sensitivity slider label.
