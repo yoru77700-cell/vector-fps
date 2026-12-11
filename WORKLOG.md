@@ -7,6 +7,14 @@
 - Tested: Every v8 map loaded and ran in a three-player loopback test (spawns, doors, pickups, barrels, King of the Hill scoring) with no graphics errors, and the shipped file's menus load without console errors. Not tested with real remote players. `python3 tools/check_game.py` still passes.
 - Next: Decide how to merge the two lines: port the v8 maps and modes into `index.html`, or port the gamepad, WebXR and difficulty work into v8. Until then the v8 build is playable at `versions/vector-fps-v8-multiplayer-maps.html`.
 
+## 2026-12-11 — Manus (repository audit and verified direct fixes)
+
+- Changed: Updated the README to document the five LED-emissive enemy reference GLBs and the actual scope of `tools/check_game.py`; clarified that the old desktop/controller smoke scripts are environment-local and absent here. Fixed the production Infinite Ammo toggle so it no longer mutates reserve ammo, connected `shoot()` to the existing VR barrel-aim helper when available, and moved the separate v8 Race spawn from unsupported `z=34` to the tested course origin `z=0`. No model was added to gameplay, no ambiguous duplicate-looking assets were removed, and no optional multiplayer behavior was changed.
+- Why: These were direct, reproducible defects from the authorized audit; the documentation now matches the checkout and validation coverage.
+- Tested: `python3 tools/check_game.py`; `node --check` on both embedded game scripts; five LED GLB container, emissive-texture, 41-joint rig and zero-animation checks; local Markdown-link checks; CRLF and `git diff --check` checks. Playwright verified reserve ammo stays at 120 through the Infinite Ammo toggle, the shooting branch calls the VR aim helper, desktop keyboard input, mocked standard-gamepad polling, missing-WebXR fallback, mobile-touch startup, and v8 Race spawn at `z=0`; no uncaught page exceptions occurred. Headless Chromium did emit the startup-loader watchdog console warning. The v8 countdown had not reached the run state in the short observation window.
+- Limits: No physical phone, console, gamepad, VR headset, Safari/Firefox installation, or remote multiplayer peers were available; device coverage here is browser emulation/mocking only. The separate v8 late-join countdown behavior and ambiguous catalog duplicates remain unchanged pending user direction.
+- Next: Keep all enemy GLBs reference-only. Ask before optional cleanup or changing late-join semantics; no further code changes are pending from this audit.
+
 
 ## 2026-12-11 — Manus (reference-only rank 1–5 sci-fi tactical models)
 

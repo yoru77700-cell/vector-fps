@@ -6067,7 +6067,7 @@ Object.assign(MPX,{
     document.body.style.boxShadow='';
   },
   spawn(){
-    if(isRace())return{x:clamp((net.id-3.5)*1.5,-6,6),z:34,yaw:0};
+    if(isRace())return{x:clamp((net.id-3.5)*1.5,-6,6),z:0,yaw:0};
     const ms=MAPS.spawn(team()?teamOf(net.id):undefined,id=>teamOf(+id)!==teamOf(net.id));if(ms)return ms;
     if(!team())return null;
     const base=teamOf(net.id)?-Math.PI/2:Math.PI/2;let best=null,bd=-1;

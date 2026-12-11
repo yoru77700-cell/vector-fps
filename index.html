@@ -1509,7 +1509,7 @@ function damagePreview(key){const w=WP[key];if(w.melee)return 'DAMAGE '+damageVa
 function shoot(){
   padRumble(.12,.22,55);
   const WW=WP[weapon],AA=ammo[weapon];if(reloadT>0)return;if(WW.melee){meleeSwing(WW);recoil=WW.rec;flashT=.1;return}if(AA&&AA.mag<=0){if(noReload)AA.mag=WW.mag;else{reload();return}}if(AA&&!infiniteAmmo)AA.mag--;if(WW.heat){heat=Math.min(1,heat+(WW.heatPerShot||.035));if(heat>=1&&!overheated){overheated=true;toast('MINIGUN OVERHEATED')}}
-  cam.updateMatrixWorld(true);const sf=scoped?(SC[weapon].adsSpread||0):1;rc.setFromCamera({x:(Math.random()-.5)*WP[weapon].spread*sf,y:(Math.random()-.5)*WP[weapon].spread*sf},cam);rc.far=weapon==="sniper"?220:120;
+  cam.updateMatrixWorld(true);const sf=scoped?(SC[weapon].adsSpread||0):1;if(!vrAimRay(rc,WP[weapon].spread))rc.setFromCamera({x:(Math.random()-.5)*WP[weapon].spread*sf,y:(Math.random()-.5)*WP[weapon].spread*sf},cam);rc.far=weapon==="sniper"?220:120;
   const tg=[];enemies.forEach(e=>{if(!e.dead)e.parts.forEach(m=>tg.push(m))});
   if(boss&&boss.st!=="fall"&&boss.st!=="dead")boss.parts.forEach(m=>tg.push(m));
   if(mode==="dm")for(const id in rem)if(rem[id].tg.hp>0)rem[id].av.parts.forEach(m=>tg.push(m));
@@ -2438,7 +2438,7 @@ $id('deviceOptConsent').onchange=e=>{$id('bDeviceAccept').disabled=!e.target.che
 $id('bDeviceCancel').onclick=()=>{$id('deviceTerms').style.display='none'};
 $id('bDeviceAccept').onclick=()=>{if(!$id('deviceOptConsent').checked)return;if(scanDeviceCapabilities()){updateDeviceOptUI();$id('deviceTerms').style.display='none';toast('DEVICE PROFILE SAVED LOCALLY');setTimeout(()=>location.reload(),450)}};
 $id('bDeviceDisable').onclick=disableDeviceOptimization;
-$id('optInfinite').onchange=e=>{infiniteAmmo=e.target.checked;if(infiniteAmmo&&ammo[weapon])ammo[weapon].reserve=WP[weapon].reserve*2};
+$id('optInfinite').onchange=e=>{infiniteAmmo=e.target.checked};
 $id('optNoReload').onchange=e=>{noReload=e.target.checked;cancelReload();if(noReload)for(const k in ammo)ammo[k].mag=WP[k].mag};
 $id('bGameplayBack').onclick=()=>enterGame();
 $id('bQuit').onclick=()=>{if(net.started||net.role)leaveMP();else{inGame=false;showScreen('main')}};
