@@ -1,5 +1,13 @@
 # Shared worklog
 
+## 2026-12-11 — Claude (v8 multiplayer maps build, added beside index.html)
+
+- Changed: Added `versions/vector-fps-v8-multiplayer-maps.html`, a standalone build from a separate line of the game. It adds four multiplayer maps (Warehouse, Skyline, Dockyard, Bunker) alongside the old Colosseum, with sliding doors, jump pads, ziplines, teleporters, health/ammo pickups and explosive barrels that stay in sync between players. It also has mutators, a ghost time trial, lava, and Race / Team Deathmatch / King of the Hill modes. `index.html` and everything else are untouched.
+- Why: The user asked to add the updated version to this repository. That build and `index.html` have diverged: `index.html` has WebXR, the permadeath difficulty and the other work logged below, which v8 does not have, so replacing `index.html` would have removed them.
+- Tested: Every v8 map loaded and ran in a three-player loopback test (spawns, doors, pickups, barrels, King of the Hill scoring) with no graphics errors, and the shipped file's menus load without console errors. Not tested with real remote players. `python3 tools/check_game.py` still passes.
+- Next: Decide how to merge the two lines: port the v8 maps and modes into `index.html`, or port the gamepad, WebXR and difficulty work into v8. Until then the v8 build is playable at `versions/vector-fps-v8-multiplayer-maps.html`.
+
+
 ## 2026-12-11 — Manus (reference-only rank 1–5 sci-fi tactical models)
 
 - Changed: Added five new textured PBR, weapon-free biped-rigged GLBs under `models/`, with restrained violet multi-aperture optics and equipment progression from recruit through commander. Used the approved rank references and supplied concept direction to define the individual rank prompts. No gameplay files were changed.

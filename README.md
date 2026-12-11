@@ -23,6 +23,8 @@ Device optimization is optional and disabled by default. From the in-game **GAME
 
 `index.html` remains the standalone production artifact because the game’s rendering, input, multiplayer, WebXR, and UI state are tightly coupled. `models/` contains the reviewable knife generator, exported GLB, and preview; the embedded-asset workflow is documented in [`docs/asset-workflow.md`](docs/asset-workflow.md). `tools/check_game.py` performs repeatable embedded-script, line-ending, and GLB integrity checks, while [`tests/README.md`](tests/README.md) documents the browser smoke-test matrix and local-server commands.
 
+`versions/` holds standalone builds from other lines of the game that are not yet merged into `index.html`, such as the v8 multiplayer-maps build.
+
 Run the repository check from the project root with `python3 tools/check_game.py`. The deployed HTML intentionally uses CRLF line endings; `.gitattributes` records that policy, and `.gitignore` excludes generated Python caches and local tooling output.
 
 ## NPC art-style comparison
