@@ -1,5 +1,12 @@
 # Shared worklog
 
+## 2026-12-11 — Manus (rank-1 tactical sci-fi enemy)
+
+- Changed: Refined the production level-1 NPC mesh with an olive-drab uniform, covered face, segmented violet low-light goggles, subdued status LEDs, plate-carrier webbing, radio antenna, utility pouches and reinforced knee panels. Rank 2–5 and mini-gunner styles remain unchanged; cosmetic additions are excluded from hit testing.
+- Why: The requested concept blends realistic modern military gear with a slight sci-fi edge, especially multi-aperture LED goggles and advanced field equipment, without abandoning the grounded soldier silhouette.
+- Tested: `python3 tools/check_game.py`, embedded JavaScript syntax validation and `git diff --check` passed. Headless Chromium loaded the game with no page errors; the startup canvas was not a rank-1 encounter, so no visual-render claim is made.
+- Next: Review the rank-1 silhouette in a live encounter and tune optic brightness or gear readability if needed.
+
 ## 2026-12-10 — Manus (emissive rank-1 preview)
 
 - Changed: Added `rank-1-core-emissive-preview.glb`, a texture-only variant with restrained glowing goggle lenses, radio/status LEDs, chest/shoulder markers and utility indicators. The existing poseable rig remains unchanged.

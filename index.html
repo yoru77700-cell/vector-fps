@@ -1400,6 +1400,7 @@ function psTex(a,b){return tex(cvs(64,64,g=>{g.fillStyle=a;g.fillRect(0,0,64,64)
 const TL=(a,b)=>PM({map:psTex(a,b),roughness:.68,metalness:.2});
 const mSk=TL("#c89a78","#a87a5a"),mUn=TL("#4f5d3a","#6a7a4c"),mPn=TL("#2c3140","#434a60"),mHl=TL("#3a3f4a","#5a6070"),mEy=B(0x9dffb0),mFl=E(0xffffff,1.9,{fog:false});
 const mArm=PM({color:0x56688f,metalness:.7,roughness:.34}),mArmH=PM({color:0x7c343c,metalness:.65,roughness:.38}),mVisR=E(0xff1408,2.1),mVisY=E(0xff9400,2),mLedC=E(0x18d8ff,2);
+const mR1Cloth=TL('#3e4933','#626d46'),mR1Pants=TL('#30392c','#4b543b'),mR1Base=PM({color:0x263126,metalness:.18,roughness:.78}),mR1Armor=PM({color:0x414a38,metalness:.36,roughness:.58}),mR1Helmet=PM({color:0x30382e,metalness:.42,roughness:.55}),mR1Pouch=TL('#3b4434','#596044'),mR1Mask=TL('#171c19','#303832'),mR1Frame=PM({color:0x1b211f,metalness:.72,roughness:.32}),mR1Lens=E(0x9a79ee,1.05,{fog:false}),mR1Status=E(0x9bd4b0,.85,{fog:false}),mR1Amber=E(0xc48b47,.8,{fog:false});
 const CG={},SGEO=new THREE.SphereGeometry(1,14,10),SGEO0=new THREE.SphereGeometry(1,6,5),HITM=new THREE.Mesh(),HITV=new THREE.Vector3();
 function hitAs(o,geo,w,h,d){o.raycast=function(r,out){HITM.geometry=geo;HITM.material=this.material;HITM.matrixWorld.copy(this.matrixWorld);if(w)HITM.matrixWorld.scale(HITV.set(w,h,d));const n=out.length;THREE.Mesh.prototype.raycast.call(HITM,r,out);for(let i=n;i<out.length;i++)out[i].object=this}}
 function cgeo(rt,rb,seg,rot){const k=[rt,rb,seg,rot].join();if(!CG[k]){const g=new THREE.CylinderGeometry(rt,rb,1,seg);if(rot)g.rotateY(rot);CG[k]=g}return CG[k]}
@@ -1449,32 +1450,45 @@ function spawnEnemy(){
   }
 }
 function makeEnemy(x,z,y,forceMini,zone){
-  const pool=npcWeaponPool(),fallback='rifle',meleeRoll=Math.random()<.18,weaponId=meleeRoll?'knife':(forceMini&&pool.includes('mini')?'mini':(pool.length?pool[Math.random()*pool.length|0]:fallback)),mini=weaponId==='mini',uni=mini?mHv:mMgU;
-  const melee=weaponId==='knife',style=melee?'melee':mini||weaponId==='ray'||Math.random()<.38?'spray':'deliberate',levelRoll=difficulty==='hard'?.5:difficulty==='normal'?.36:.25,level=clamp(1+Math.floor(dist/120)+(Math.random()<levelRoll?1:0),1,5),baseHp=mini?5:weaponId==='sniper'?4:3,maxHp=baseHp*(1+.08*(level-1));
+  const pool=npcWeaponPool(),fallback='rifle',meleeRoll=Math.random()<.18,weaponId=meleeRoll?'knife':(forceMini&&pool.includes('mini')?'mini':(pool.length?pool[Math.random()*pool.length|0]:fallback)),mini=weaponId==='mini',melee=weaponId==='knife',style=melee?'melee':mini||weaponId==='ray'||Math.random()<.38?'spray':'deliberate',levelRoll=difficulty==='hard'?.5:difficulty==='normal'?.36:.25,level=clamp(1+Math.floor(dist/120)+(Math.random()<levelRoll?1:0),1,5),r1=!mini&&level===1,uni=mini?mHv:r1?mR1Cloth:mMgU;
+  const baseHp=mini?5:weaponId==='sniper'?4:3,maxHp=baseHp*(1+.08*(level-1));
   const home=zone||enemyHome(x,z),e={g:new THREE.Group(),hp:maxHp,maxHp,level,melee,style,mode:melee?'rush':style,weapon:weaponId,mini,x,z,y,zone:home,home,parts:[],dead:0,wt:Math.random()*9,hitT:0,thinkT:.2+Math.random()*.5,dodgeT:0,dodgeDir:1,sc:1+Math.random()*1.5,flT:0};
   const add=(par,x,y,z2,w,h,d,m,zone='body')=>{const o=new THREE.Mesh(rbox(w,h,d,.035),m);o.position.set(x,y,z2);hitAs(o,U,w,h,d);const kind=zone===1?'head':zone,head=kind==='head';o.userData={e,head,zone:kind,m};par.add(o);e.parts.push(o);return o};
   const pv=(x,y)=>{const g=new THREE.Group();g.position.set(x,y,0);e.g.add(g);return g};
   const addC=(par,x,y,z2,rt,rb,h,m,seg,sx,sz,rot,zone='body')=>{const o=new THREE.Mesh(cgeo(rt,rb,seg===6?12:seg,rot),m);o.position.set(x,y,z2);o.scale.set(sx,h,sz);if(seg===6)hitAs(o,cgeo(rt,rb,6,rot));const kind=zone===1?'head':zone,head=kind==='head';o.userData={e,head,zone:kind,m};par.add(o);e.parts.push(o);return o};
   const addS=(par,x,y,z2,r,m)=>{const o=new THREE.Mesh(SGEO,m);o.position.set(x,y,z2);o.scale.set(r,r*.9,r*.9);hitAs(o,SGEO0);o.userData={e,head:0,m};par.add(o);e.parts.push(o);return o};
   e.lL=pv(-.17,.8);e.lR=pv(.17,.8);e.aL=pv(-.5,1.62);e.aR=pv(.5,1.62);
-  addC(e.lL,0,-.4,0,.15,.1,.8,mMgPn,6,1,1,0);addC(e.lR,0,-.4,0,.15,.1,.8,mMgPn,6,1,1,0);add(e.lL,0,-.78,.05,.3,.16,.38,mBlk);add(e.lR,0,-.78,.05,.3,.16,.38,mBlk);
+  addC(e.lL,0,-.4,0,.15,.1,.8,r1?mR1Pants:mMgPn,6,1,1,0);addC(e.lR,0,-.4,0,.15,.1,.8,r1?mR1Pants:mMgPn,6,1,1,0);add(e.lL,0,-.78,.05,.3,.16,.38,mBlk);add(e.lR,0,-.78,.05,.3,.16,.38,mBlk);
   addC(e.aL,0,-.35,0,.11,.08,.75,uni,6,1,1,0);addC(e.aR,0,-.35,0,.11,.08,.75,uni,6,1,1,0);add(e.aL,0,-.72,0,.2,.2,.22,mBlk);add(e.aR,0,-.72,0,.2,.2,.22,mBlk);
   if(mini)add(e.aR,0,-.75,0,.2,.7,.2,mG);else{add(e.aR,0,-.8,0,.1,.7,.14,mG);add(e.aR,0,-.78,-.16,.06,.22,.08,mG2);add(e.aR,0,-.7,.1,.05,.35,.06,mG2)}
   if(mini)[[-.07,0],[.07,0],[0,.07],[0,-.07]].forEach(q=>add(e.aR,q[0],-1.15,q[1],.05,.45,.05,mG2));
   e.mz=new THREE.Object3D();e.mz.position.set(0,mini?-1.4:-1.05,0);e.aR.add(e.mz);
   e.fl=new THREE.Sprite(mFlash);e.fl.scale.set(.7,.7,1);e.fl.position.set(0,mini?-1.45:-1.1,0);e.fl.visible=false;e.aR.add(e.fl);
-  addC(e.g,0,1.2,0,.65,.42,.95,mini?mSnkD:mSnk,4,1,.55,Math.PI/4,'upper');addC(e.g,0,1.77,0,.17,.2,.14,uni,6,1,1,0,'upper');
-  addS(e.g,-.5,1.62,0,.17,uni);addS(e.g,.5,1.62,0,.17,uni);addC(e.g,0,.8,0,.45,.45,.1,mBlk,4,1,.55,Math.PI/4);
-  addC(e.g,0,1.72,0,.09,.1,.14,mSk2,6,1,1,0);add(e.g,0,1.9,0,.4,.36,.4,[mSk2,mSk2,mSk2,mSk2,mFaceT,mSk2],'head');
-  add(e.g,0,2.03,0,.44,.1,.44,mini?mArmH:mArm,'head');add(e.g,0,2.0,-.26,.12,.2,.06,mBand,'head');add(e.g,0,2.15,0,.44,.16,.44,mHelm,'head');
+  addC(e.g,0,1.2,0,.65,.42,.95,r1?mR1Base:mini?mSnkD:mSnk,4,1,.55,Math.PI/4,'upper');addC(e.g,0,1.77,0,.17,.2,.14,uni,6,1,1,0,'upper');
+  addS(e.g,-.5,1.62,0,.17,uni);addS(e.g,.5,1.62,0,.17,uni);addC(e.g,0,.8,0,.45,.45,.1,r1?mR1Pouch:mBlk,4,1,.55,Math.PI/4);
+  addC(e.g,0,1.72,0,.09,.1,.14,r1?mR1Mask:mSk2,6,1,1,0);add(e.g,0,1.9,0,.4,.36,.4,r1?mR1Mask:[mSk2,mSk2,mSk2,mSk2,mFaceT,mSk2],'head');
+  add(e.g,0,2.03,0,.44,.1,.44,r1?mR1Mask:mini?mArmH:mArm,'head');add(e.g,0,2.0,-.26,.12,.2,.06,r1?mR1Cloth:mBand,'head');add(e.g,0,2.15,0,.44,.16,.44,r1?mR1Helmet:mHelm,'head');
   { // armour, visor and pack: looks only, bullets pass through to the original hit boxes
-    const deco=(par,x,y,z2,w,h,d,m)=>{add(par,x,y,z2,w,h,d,m).raycast=NOHIT},ar=mini?mArmH:mArm;
-    deco(e.g,0,1.36,.2,.56,.38,.12,ar);deco(e.g,-.14,1.45,.265,.1,.035,.02,mini?mVisY:mLedC);
-    for(const x of [-.17,0,.17])deco(e.g,x,1.0,.18,.13,.15,.09,mPch);
-    deco(e.g,0,1.34,-.25,mini?.52:.42,mini?.62:.46,mini?.26:.16,mHelm);
+    const deco=(par,x,y,z2,w,h,d,m)=>{add(par,x,y,z2,w,h,d,m).raycast=NOHIT},ar=r1?mR1Armor:mini?mArmH:mArm;
+    deco(e.g,0,1.36,.2,.56,.38,.12,ar);deco(e.g,-.14,1.45,.265,.1,.035,.02,r1?mR1Status:mini?mVisY:mLedC);
+    for(const x of [-.17,0,.17])deco(e.g,x,1.0,.18,.13,.15,.09,r1?mR1Pouch:mPch);
+    deco(e.g,0,1.34,-.25,mini?.52:r1?.48:.42,mini?.62:r1?.54:.46,mini?.26:r1?.2:.16,r1?mR1Helmet:mHelm);
     for(const x of [-.53,.53])deco(e.g,x,1.72,0,.26,.13,.3,ar);
     for(const l of [e.lL,e.lR])deco(l,0,-.42,.12,.2,.17,.08,ar);
-    deco(e.g,0,1.93,.215,.36,.07,.035,mini?mVisY:mVisR);
+    if(r1){
+      // Covered operator face, segmented multi-aperture low-light goggles, and subdued service indicators.
+      deco(e.g,0,1.82,.245,.27,.16,.045,mR1Mask);
+      deco(e.g,0,1.99,.242,.43,.105,.055,mR1Frame);
+      for(const [i,x] of [-.145,-.073,0,.073,.145].entries())deco(e.g,x,1.99,.273,i===2?.06:.052,.052,.018,mR1Lens);
+      for(const x of [-.215,.215])deco(e.g,x,1.99,.19,.055,.055,.2,mR1Frame);
+      for(const x of [-.07,0,.07])deco(e.g,x,1.82,.272,.025,.018,.012,x===0?mR1Amber:mR1Status);
+      // Practical plate-carrier webbing, radio, and reinforced knee panels add detail without changing hitboxes.
+      deco(e.g,-.22,1.37,.274,.045,.31,.025,mR1Pouch);deco(e.g,.22,1.37,.274,.045,.31,.025,mR1Pouch);
+      deco(e.g,-.38,1.43,.18,.13,.22,.12,mR1Pouch);deco(e.g,-.38,1.57,.18,.04,.3,.035,mR1Frame);
+      for(const x of [-.18,0,.18])deco(e.g,x,.99,.24,.14,.17,.07,mR1Pouch);
+      for(const l of [e.lL,e.lR]){deco(l,0,-.43,.105,.24,.16,.09,mR1Armor);deco(l,0,-.43,.155,.13,.025,.018,mR1Status)}
+      deco(e.g,0,1.51,-.3,.07,.22,.06,mR1Frame);
+    }else deco(e.g,0,1.93,.215,.36,.07,.035,mini?mVisY:mVisR);
   }
   if(mode==='night'){e.parts.forEach(o=>{const hm=o.userData.head?mHiHead:mHiBody;o.userData.m=hm;o.material=hm});const rg=new THREE.Mesh(RINGF,mHiBody);rg.rotation.x=-Math.PI/2;rg.position.y=.06;e.g.add(rg)}
   rigify(e,'e'+(mini?1:0)+(mode==='night'?'n':''));e.g.scale.setScalar(mini?1.12:.95);e.g.position.set(e.x,e.y,e.z);scene.add(e.g);enemies.push(e);ENFX.spawn(e);return e;
