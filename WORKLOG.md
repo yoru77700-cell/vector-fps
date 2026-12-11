@@ -7,6 +7,13 @@
 - Tested: All five passed free biped-riggability checks and paid rigging completed. Verified each GLB v2 container length, embedded JSON, mesh, nodes and skin; `python3 tools/check_game.py` and `git diff --check` passed.
 - Next: Review the five GLBs in Manus's viewer; keep them reference-only until gameplay integration is explicitly requested.
 
+## 2026-12-11 — Manus (detailed-texture model variants)
+
+- Changed: Added five detailed-texture GLBs under `models/`. Ranks 2–5 were re-rigged as biped variants with separate filenames; rank 1's detailed surface variant is retained as texture-only because its re-rig operation timed out without a recoverable output. Existing poseable GLBs were preserved.
+- Why: The user requested richer realistic military clothing and kit with restrained sci-fi optics, practical poseability, and no gameplay integration or new animation clips.
+- Tested: Ranks 2–5 validate as GLB 2.0, each with one mesh, one skin, and 43 nodes; `python3 tools/check_game.py` passes. `index.html` remains unchanged. Rank 1's original poseable file remains available. These rigs provide skeletal posing, not independent cloth/pouch physics.
+- Next: Review the detailed variants in Manus's GLB viewer; keep all models outside gameplay until integration is explicitly requested.
+
 ## 2026-12-11 — Manus (scope correction)
 
 - Changed: Reverted the prior in-game procedural rank-1 styling change and its README claim after the user clarified the request concerns new standalone GLB versions for enemy ranks 1–5 in `models/`, not gameplay integration.

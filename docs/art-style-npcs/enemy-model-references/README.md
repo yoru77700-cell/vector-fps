@@ -4,15 +4,19 @@ These are visual references only. They are not imported by the game and do not r
 
 ## Sci-fi tactical poseable model set
 
-These five new PBR GLBs use the shared olive-drab military direction with restrained segmented violet optics and rank-specific equipment progression. They are weapon-free biped rigs for inspection and posing; they remain standalone reference assets and are not wired into gameplay.
+The original five PBR GLBs use the shared olive-drab military direction with restrained segmented violet optics and rank-specific equipment progression. They are weapon-free biped rigs for inspection and posing; they remain standalone reference assets and are not wired into gameplay.
 
-| Rank | Poseable GLB |
-|---|---|
-| 1 | [Rank 1 sci-fi tactical model](../../../models/rank-1-core-sci-fi-posable-rigged.glb) |
-| 2 | [Rank 2 sci-fi tactical model](../../../models/rank-2-core-sci-fi-posable-rigged.glb) |
-| 3 | [Rank 3 sci-fi tactical model](../../../models/rank-3-core-sci-fi-posable-rigged.glb) |
-| 4 | [Rank 4 sci-fi tactical model](../../../models/rank-4-core-sci-fi-posable-rigged.glb) |
-| 5 | [Rank 5 sci-fi tactical model](../../../models/rank-5-core-sci-fi-posable-rigged.glb) |
+## Detailed sci-fi tactical variants
+
+The newer detailed-texture variants use richer olive/charcoal PBR cloth, stitched seams, textured webbing and pouches, weathered armor, subdued violet optics, and rank-specific accents. They remain reference-only and are not loaded by the game. Ranks 2–5 are poseable biped rigs with no baked animation clips. Rank 1's re-rig operation timed out without producing a recoverable file, so its new detailed surface variant is texture-only; use the earlier poseable Rank 1 model for animation until a new rig is available. The rigs provide skeletal posing, not independent cloth or pouch physics.
+
+| Rank | New detailed variant | Existing poseable version |
+|---|---|---|
+| 1 | [Detailed-textured Rank 1 (unrigged)](../../../models/rank-1-core-sci-fi-detailed-textured-unrigged.glb) | [Earlier poseable Rank 1](../../../models/rank-1-core-sci-fi-posable-rigged.glb) |
+| 2 | [Detailed-textured poseable Rank 2](../../../models/rank-2-core-sci-fi-detailed-textured-posable-rigged.glb) | [Earlier poseable Rank 2](../../../models/rank-2-core-sci-fi-posable-rigged.glb) |
+| 3 | [Detailed-textured poseable Rank 3](../../../models/rank-3-core-sci-fi-detailed-textured-posable-rigged.glb) | [Earlier poseable Rank 3](../../../models/rank-3-core-sci-fi-posable-rigged.glb) |
+| 4 | [Detailed-textured poseable Rank 4](../../../models/rank-4-core-sci-fi-detailed-textured-posable-rigged.glb) | [Earlier poseable Rank 4](../../../models/rank-4-core-sci-fi-posable-rigged.glb) |
+| 5 | [Detailed-textured poseable Rank 5](../../../models/rank-5-core-sci-fi-detailed-textured-posable-rigged.glb) | [Earlier poseable Rank 5](../../../models/rank-5-core-sci-fi-posable-rigged.glb) |
 
 ## Poseable rank-1 model
 
