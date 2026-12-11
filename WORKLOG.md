@@ -1,11 +1,18 @@
 # Shared worklog
 
+## 2026-12-11 — Manus (reference-only rank 1–5 sci-fi tactical models)
+
+- Changed: Added five new textured PBR, weapon-free biped-rigged GLBs under `models/`, with restrained violet multi-aperture optics and equipment progression from recruit through commander. Used the approved rank references and supplied concept direction to define the individual rank prompts. No gameplay files were changed.
+- Why: The user clarified that the requested update belongs in the model library and must not be added to the game yet.
+- Tested: All five passed free biped-riggability checks and paid rigging completed. Verified each GLB v2 container length, embedded JSON, mesh, nodes and skin; `python3 tools/check_game.py` and `git diff --check` passed.
+- Next: Review the five GLBs in Manus's viewer; keep them reference-only until gameplay integration is explicitly requested.
+
 ## 2026-12-11 — Manus (scope correction)
 
 - Changed: Reverted the prior in-game procedural rank-1 styling change and its README claim after the user clarified the request concerns new standalone GLB versions for enemy ranks 1–5 in `models/`, not gameplay integration.
 - Why: The model files are to remain reference-only; the user explicitly said not to add them to the game yet.
 - Tested: `python3 tools/check_game.py` and `git diff --check` after reverting the runtime change.
-- Next: Produce separate rank 1–5 model files in `models/` after confirming the paid 3D generation step.
+- Next: See the following 2026-12-11 entry for the completed model set; keep it out of gameplay until approved.
 
 ## 2026-12-10 — Manus (emissive rank-1 preview)
 

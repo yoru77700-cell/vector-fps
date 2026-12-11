@@ -2,6 +2,18 @@
 
 These are visual references only. They are not imported by the game and do not replace the current runtime NPC mesh.
 
+## Sci-fi tactical poseable model set
+
+These five new PBR GLBs use the shared olive-drab military direction with restrained segmented violet optics and rank-specific equipment progression. They are weapon-free biped rigs for inspection and posing; they remain standalone reference assets and are not wired into gameplay.
+
+| Rank | Poseable GLB |
+|---|---|
+| 1 | [Rank 1 sci-fi tactical model](../../../models/rank-1-core-sci-fi-posable-rigged.glb) |
+| 2 | [Rank 2 sci-fi tactical model](../../../models/rank-2-core-sci-fi-posable-rigged.glb) |
+| 3 | [Rank 3 sci-fi tactical model](../../../models/rank-3-core-sci-fi-posable-rigged.glb) |
+| 4 | [Rank 4 sci-fi tactical model](../../../models/rank-4-core-sci-fi-posable-rigged.glb) |
+| 5 | [Rank 5 sci-fi tactical model](../../../models/rank-5-core-sci-fi-posable-rigged.glb) |
+
 ## Poseable rank-1 model
 
 The first core reference also has a separate weapon-free rigged GLB for inspection in the Manus 3D viewer: [Open the poseable rank-1 model](rank-1-core-posable-rigged.glb). It is a biped rig with empty hands, generated as a replacement after the first mesh fused a rifle into the character. It remains reference-only and is not loaded by `index.html`.
