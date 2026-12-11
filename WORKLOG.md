@@ -1,11 +1,11 @@
 # Shared worklog
 
-## 2026-12-11 — Manus (rank-1 tactical sci-fi enemy)
+## 2026-12-11 — Manus (scope correction)
 
-- Changed: Refined the production level-1 NPC mesh with an olive-drab uniform, covered face, segmented violet low-light goggles, subdued status LEDs, plate-carrier webbing, radio antenna, utility pouches and reinforced knee panels. Rank 2–5 and mini-gunner styles remain unchanged; cosmetic additions are excluded from hit testing.
-- Why: The requested concept blends realistic modern military gear with a slight sci-fi edge, especially multi-aperture LED goggles and advanced field equipment, without abandoning the grounded soldier silhouette.
-- Tested: `python3 tools/check_game.py`, embedded JavaScript syntax validation and `git diff --check` passed. Headless Chromium loaded the game with no page errors; the startup canvas was not a rank-1 encounter, so no visual-render claim is made.
-- Next: Review the rank-1 silhouette in a live encounter and tune optic brightness or gear readability if needed.
+- Changed: Reverted the prior in-game procedural rank-1 styling change and its README claim after the user clarified the request concerns new standalone GLB versions for enemy ranks 1–5 in `models/`, not gameplay integration.
+- Why: The model files are to remain reference-only; the user explicitly said not to add them to the game yet.
+- Tested: `python3 tools/check_game.py` and `git diff --check` after reverting the runtime change.
+- Next: Produce separate rank 1–5 model files in `models/` after confirming the paid 3D generation step.
 
 ## 2026-12-10 — Manus (emissive rank-1 preview)
 
