@@ -2,17 +2,17 @@
 
 These are visual references only. They are not imported by the game and do not replace the current runtime NPC mesh.
 
-## Current five-rank LED-emissive variants
+## Five-rank LED-emissive variants (moved)
 
-Each current variant is a copy of its original poseable GLB with an embedded emissive map restricted to existing violet optics and bright amber equipment indicators. Original base-color, normal and ORM textures, geometry/buffer data, 43-node layout and 41-joint biped skin are preserved; no animation clips were added. These variants remain standalone reference assets and are not loaded by the game.
+The five LED-emissive Rank 1–5 GLBs have been moved out of this repository into the separate private GitHub repository `mercenary`. Each moved variant was a copy of its original poseable GLB with an embedded emissive map restricted to existing violet optics and bright amber equipment indicators; its original textures, geometry, 43-node layout and 41-joint biped skin were preserved, with no animation clips added. They remain reference assets and are not loaded by the game.
 
-| Rank | LED-emissive poseable model | Original poseable model |
-|---|---|---|
-| 1 | [LED-emissive Rank 1](../../../models/rank-1-core-sci-fi-led-posable-rigged.glb) | [Original poseable Rank 1](../../../models/rank-1-core-sci-fi-posable-rigged.glb) |
-| 2 | [LED-emissive Rank 2](../../../models/rank-2-core-sci-fi-led-posable-rigged.glb) | [Original poseable Rank 2](../../../models/rank-2-core-sci-fi-posable-rigged.glb) |
-| 3 | [LED-emissive Rank 3](../../../models/rank-3-core-sci-fi-led-posable-rigged.glb) | [Original poseable Rank 3](../../../models/rank-3-core-sci-fi-posable-rigged.glb) |
-| 4 | [LED-emissive Rank 4](../../../models/rank-4-core-sci-fi-led-posable-rigged.glb) | [Original poseable Rank 4](../../../models/rank-4-core-sci-fi-posable-rigged.glb) |
-| 5 | [LED-emissive Rank 5](../../../models/rank-5-core-sci-fi-led-posable-rigged.glb) | [Original poseable Rank 5](../../../models/rank-5-core-sci-fi-posable-rigged.glb) |
+| Rank | Original poseable model retained in Vector FPS |
+|---|---|
+| 1 | [Original poseable Rank 1](../../../models/rank-1-core-sci-fi-posable-rigged.glb) |
+| 2 | [Original poseable Rank 2](../../../models/rank-2-core-sci-fi-posable-rigged.glb) |
+| 3 | [Original poseable Rank 3](../../../models/rank-3-core-sci-fi-posable-rigged.glb) |
+| 4 | [Original poseable Rank 4](../../../models/rank-4-core-sci-fi-posable-rigged.glb) |
+| 5 | [Original poseable Rank 5](../../../models/rank-5-core-sci-fi-posable-rigged.glb) |
 
 ## Sci-fi tactical poseable model set
 
@@ -20,7 +20,7 @@ The original five PBR GLBs use the shared olive-drab military direction with res
 
 ## Earlier detailed-texture variants
 
-These older texture-detail variants are retained for history; the current target for this request is the LED-emissive set above. The earlier source-faithful detail passes add fabric weave, seam stitching, webbing/pouch texture, armor microtexture and light wear. They remain reference-only and are not loaded by the game; their rigs do not simulate independent cloth or pouch physics.
+These older texture-detail variants are retained for history. The five-rank LED-emissive set described above has since moved to the separate private `mercenary` repository. The earlier source-faithful detail passes add fabric weave, seam stitching, webbing/pouch texture, armor microtexture and light wear. They remain reference-only and are not loaded by the game; their rigs do not simulate independent cloth or pouch physics.
 
 | Rank | Earlier detail variant | Original poseable model |
 |---|---|---|
@@ -34,7 +34,7 @@ These older texture-detail variants are retained for history; the current target
 
 The first core reference also has a separate weapon-free rigged GLB for inspection in the Manus 3D viewer: [Open the poseable rank-1 model](rank-1-core-posable-rigged.glb). It is a biped rig with empty hands, generated as a replacement after the first mesh fused a rifle into the character. It remains reference-only and is not loaded by `index.html`.
 
-A separate legacy texture-only emissive preview is also available: [Open the unrigged rank-1 preview](rank-1-core-emissive-preview.glb). It predates the current five-rank rigged LED set above, remains unrigged, and is retained as a reference-only asset.
+A separate legacy texture-only emissive preview is also available: [Open the unrigged rank-1 preview](rank-1-core-emissive-preview.glb). It predates the rigged LED variants now kept in the separate private `mercenary` repository, remains unrigged, and is retained as a reference-only asset.
 
 ## Core rank progression
 

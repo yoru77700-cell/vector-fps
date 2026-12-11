@@ -15,6 +15,13 @@
 - Limits: No physical phone, console, gamepad, VR headset, Safari/Firefox installation, or remote multiplayer peers were available; device coverage here is browser emulation/mocking only. The separate v8 late-join countdown behavior and ambiguous catalog duplicates remain unchanged pending user direction.
 - Next: Keep all enemy GLBs reference-only. Ask before optional cleanup or changing late-join semantics; no further code changes are pending from this audit.
 
+## 2026-12-11 — Manus (LED enemy models moved to Mercenary)
+
+- Changed: Created private `yoru77700-cell/mercenary` containing only the five Rank 1–5 LED-emissive GLBs under `models/`. After verifying the private remote copy, removed those five files from Vector FPS and updated its README and enemy-reference catalog. Other enemy GLBs, reference images, knife assets and gameplay files remain unchanged.
+- Why: The user confirmed that only the five LED GLBs should leave Vector FPS and selected a private repository named `mercenary`.
+- Tested: The new remote contains exactly five tracked GLBs; a fresh clone's SHA-256 matched each original file. `python3 tools/check_game.py`, Node syntax checks for both game builds, local Markdown-link checks, and `git diff --check` passed after removal. No live exact-filename references remain outside this historical worklog.
+- Next: Keep the other reference assets and the knife in Vector FPS; only the five LED-emissive rank variants belong in `mercenary` unless the user requests a broader move.
+
 
 ## 2026-12-11 — Manus (reference-only rank 1–5 sci-fi tactical models)
 
