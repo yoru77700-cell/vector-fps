@@ -15,6 +15,13 @@
 - Tested: All five passed free biped-riggability checks and paid rigging completed. Verified each GLB v2 container length, embedded JSON, mesh, nodes and skin; `python3 tools/check_game.py` and `git diff --check` passed.
 - Next: Review the five GLBs in Manus's viewer; keep them reference-only until gameplay integration is explicitly requested.
 
+## 2026-12-11 — Manus (LED-emissive poseable variants)
+
+- Changed: Added five new `*-led-posable-rigged.glb` copies under `models/`. Each appends a localized emissive map for existing violet optics and bright amber equipment marks. Original base-color, normal and ORM textures, mesh/buffer data, node hierarchy, 41-joint biped skin and poses remain unchanged. No new animation clips were added.
+- Why: The latest request is to retain all five original designs and add restrained visible LEDs only where appropriate.
+- Tested: All five GLBs parse as valid GLB 2.0 containers; each new embedded PNG decodes. The complete original binary buffer prefix, PBR/base-color bindings, nodes, meshes, skins, accessors and animation arrays match the source. Every variant retains one mesh, one skin, 43 nodes, 41 joints and zero animation clips. `index.html` is unchanged and all variants remain reference-only.
+- Next: Review the five variants in the 3D viewer; keep them out of gameplay until explicitly approved.
+
 ## 2026-12-11 — Manus (detailed-texture model variants)
 
 - Changed: Added five detailed-texture GLBs under `models/`. Ranks 2–5 were re-rigged as biped variants with separate filenames; rank 1's detailed surface variant is retained as texture-only because its re-rig operation timed out without a recoverable output. Existing poseable GLBs were preserved.
