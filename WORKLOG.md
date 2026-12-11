@@ -14,6 +14,13 @@
 - Tested: Ranks 2–5 validate as GLB 2.0, each with one mesh, one skin, and 43 nodes; `python3 tools/check_game.py` passes. `index.html` remains unchanged. Rank 1's original poseable file remains available. These rigs provide skeletal posing, not independent cloth/pouch physics.
 - Next: Review the detailed variants in Manus's GLB viewer; keep all models outside gameplay until integration is explicitly requested.
 
+## 2026-12-11 — Manus (source-faithful texture revision)
+
+- Changed: Replaced the earlier detailed variants for ranks 1, 2, and 5 with subtle texture-only passes made from their original poseable GLBs. The original 41-joint biped maps remain intact. Removed the earlier Rank 1 unrigged output and the first-pass Rank 3/4 variants; their original poseable GLBs are retained.
+- Why: The user preferred the original models and asked for intricate surface details without redesigning the characters.
+- Tested: The three revised files validate as GLB 2.0 with one mesh, one skin, 41 mapped joints, and 43 named nodes; `python3 tools/check_game.py` passes. Rank 3/4 texture calls were rejected with HTTP 429 generation-limit errors, so they were not retried. No animation clips were added and `index.html` remains unchanged.
+- Next: Apply the same restrained surface-only pass to original Ranks 3 and 4 when generation capacity is available; keep all assets outside gameplay.
+
 ## 2026-12-11 — Manus (scope correction)
 
 - Changed: Reverted the prior in-game procedural rank-1 styling change and its README claim after the user clarified the request concerns new standalone GLB versions for enemy ranks 1–5 in `models/`, not gameplay integration.

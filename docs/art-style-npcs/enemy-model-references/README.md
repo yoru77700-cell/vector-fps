@@ -8,15 +8,15 @@ The original five PBR GLBs use the shared olive-drab military direction with res
 
 ## Detailed sci-fi tactical variants
 
-The newer detailed-texture variants use richer olive/charcoal PBR cloth, stitched seams, textured webbing and pouches, weathered armor, subdued violet optics, and rank-specific accents. They remain reference-only and are not loaded by the game. Ranks 2–5 are poseable biped rigs with no baked animation clips. Rank 1's re-rig operation timed out without producing a recoverable file, so its new detailed surface variant is texture-only; use the earlier poseable Rank 1 model for animation until a new rig is available. The rigs provide skeletal posing, not independent cloth or pouch physics.
+After feedback that the earlier variants drifted from the originals, the completed source-faithful detail passes were made from the original poseable GLBs. They add restrained fabric weave, seam stitching, webbing/pouch texture, armor microtexture, and light wear while retaining the original 41-joint biped map. Ranks 1, 2, and 5 have updated variants; generation-limit rejections left Ranks 3 and 4 on their unchanged original poseable models. No new animation clips were added. These models remain reference-only and are not loaded by the game; the rigs do not simulate independent cloth or pouch physics.
 
-| Rank | New detailed variant | Existing poseable version |
+| Rank | Current detailed / poseable model | Original poseable model |
 |---|---|---|
-| 1 | [Detailed-textured Rank 1 (unrigged)](../../../models/rank-1-core-sci-fi-detailed-textured-unrigged.glb) | [Earlier poseable Rank 1](../../../models/rank-1-core-sci-fi-posable-rigged.glb) |
-| 2 | [Detailed-textured poseable Rank 2](../../../models/rank-2-core-sci-fi-detailed-textured-posable-rigged.glb) | [Earlier poseable Rank 2](../../../models/rank-2-core-sci-fi-posable-rigged.glb) |
-| 3 | [Detailed-textured poseable Rank 3](../../../models/rank-3-core-sci-fi-detailed-textured-posable-rigged.glb) | [Earlier poseable Rank 3](../../../models/rank-3-core-sci-fi-posable-rigged.glb) |
-| 4 | [Detailed-textured poseable Rank 4](../../../models/rank-4-core-sci-fi-detailed-textured-posable-rigged.glb) | [Earlier poseable Rank 4](../../../models/rank-4-core-sci-fi-posable-rigged.glb) |
-| 5 | [Detailed-textured poseable Rank 5](../../../models/rank-5-core-sci-fi-detailed-textured-posable-rigged.glb) | [Earlier poseable Rank 5](../../../models/rank-5-core-sci-fi-posable-rigged.glb) |
+| 1 | [Source-faithful detailed Rank 1](../../../models/rank-1-core-sci-fi-detailed-textured-posable-rigged.glb) | [Original poseable Rank 1](../../../models/rank-1-core-sci-fi-posable-rigged.glb) |
+| 2 | [Source-faithful detailed Rank 2](../../../models/rank-2-core-sci-fi-detailed-textured-posable-rigged.glb) | [Original poseable Rank 2](../../../models/rank-2-core-sci-fi-posable-rigged.glb) |
+| 3 | Detail pass blocked; original retained | [Original poseable Rank 3](../../../models/rank-3-core-sci-fi-posable-rigged.glb) |
+| 4 | Detail pass blocked; original retained | [Original poseable Rank 4](../../../models/rank-4-core-sci-fi-posable-rigged.glb) |
+| 5 | [Source-faithful detailed Rank 5](../../../models/rank-5-core-sci-fi-detailed-textured-posable-rigged.glb) | [Original poseable Rank 5](../../../models/rank-5-core-sci-fi-posable-rigged.glb) |
 
 ## Poseable rank-1 model
 
