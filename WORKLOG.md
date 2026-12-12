@@ -1,5 +1,13 @@
 # Shared worklog
 
+## 2026-12-12 — Claude (v10 hardening build, added beside index.html)
+
+- Changed: Added `versions/vector-fps-v10-security.html`, built on v9. Multiplayer now checks every incoming message (hosts and joiners), the page has a content policy and the PeerJS script has an integrity hash, unfinished connections time out, damaged save data is cleaned up, two phone-layout overlaps are fixed, the multiplayer screen explains the public PeerJS service and IP visibility, and Race starts on the roof.
+- Why: The user supplied a security and bug check of v9, asked for the fixes, then asked to publish them.
+- Tested: Bad and forged messages in a three-player loopback; honest hits against all 56 bosses; deathmatch, team, king-of-the-hill and race matches; damaged save data; a 740x360 layout. Not tested on two separate devices, a real phone, Safari, Firefox or a controller.
+- Known limits: The host is still in charge of the match and players still report their own health and position, so this is not cheat-proof. Mixing v9 and v10 players in one match is untested. `index.html` and the v8/v9 files were not changed.
+- Next: The merge of this line with `index.html` is still undecided.
+
 ## 2026-12-12 — Claude (v9 boss build, added beside index.html)
 
 - Changed: Added `versions/vector-fps-v9-bosses.html`, the next standalone build after v8 on the same separate line. It has 55 bosses in rotation (the original five plus 50 new), each with a weak spot and most with their own trick; arenas whose sky, fog and light change near a boss; a secret boss on pressing T three times; a Settings switch for soldiers only in solo modes (co-op keeps its bosses); and a BOSSES list in the menu. `index.html` and the v8 file are untouched.
