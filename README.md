@@ -23,7 +23,7 @@ Device optimization is optional and disabled by default. From the in-game **GAME
 
 `index.html` remains the standalone production artifact because the game’s rendering, input, multiplayer, WebXR, and UI state are tightly coupled. `models/` contains the reviewable knife generator, exported GLB and preview, original and detailed-texture enemy reference GLBs, and legacy Rank 1 emissive/poseable references. The five LED-emissive Rank 1–5 enemy GLBs now live in a separate private repository named `mercenary` and are no longer included here. Enemy models remain reference-only and are not loaded by gameplay. The embedded-asset workflow is documented in [`docs/asset-workflow.md`](docs/asset-workflow.md). `tools/check_game.py` checks the embedded game script, production line endings, and the canonical knife GLB header/length, while [`tests/README.md`](tests/README.md) documents the browser smoke-test matrix and local-server commands.
 
-`versions/` holds standalone builds from other lines of the game that are not yet merged into `index.html`, such as the v8 multiplayer-maps build.
+`versions/` holds standalone builds from other lines of the game that are not yet merged into `index.html`, such as the v8 multiplayer-maps build and the v9 boss build.
 
 Run the repository check from the project root with `python3 tools/check_game.py`. The deployed HTML intentionally uses CRLF line endings; `.gitattributes` records that policy, and `.gitignore` excludes generated Python caches and local tooling output.
 
