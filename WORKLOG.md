@@ -1,5 +1,13 @@
 # Shared worklog
 
+## 2026-12-13 — Claude (v13 plants and cracks, added beside index.html)
+
+- Changed: Added `versions/vector-fps-v13-plants-cracks.html`, built on v12. Grass, bushes and trees are made of separate blades, stems and leaves (potted plants, roof edges, Skyline and Dockyard maps, arena wall, jungle arena bushes, tree-boss canopy). Cracks in the roof, concrete, building walls and arena stone. Surface texture on solid objects, in a simpler form on phones.
+- Why: The user asked for more detail on grass, trees, stone and objects, then asked to publish.
+- Tested: Collision boxes match v12 on all 12 levels at desktop size (levels 1-10 at phone size). Plant meshes cannot be shot and tree-boss head hits still register. The modes and maps run showed no errors at all four graphics levels or on a phone-size screen. Not tested on two separate devices, a real phone, Safari, Firefox or a controller.
+- Known limits: Takes about 0.3-0.8 s longer to open than v12 on the computer used. The Performance graphics setting has no rooftop grass or potted plants. The tiny arena spectators are still untextured. Mixing v12 and v13 players in one match is untested. `index.html` and the older version files were not changed.
+- Next: On a narrow phone screen the boss health bar overlaps the top buttons (not new in v13). The merge of this line with `index.html` is still undecided.
+
 ## 2026-12-13 — Claude (v12 real weapon models, added beside index.html)
 
 - Changed: Added `versions/vector-fps-v12-real-weapons.html`, built on v10. It has finer surface detail on guns, soldiers, bosses and props, extra soldier kit and rooms behind lit windows (v11, not published separately), and replaces the pistol, sniper and katana views with scanned models from Poly Haven (CC0: `service_pistol`, `bolt_action_rifle_7_62`, `antique_katana_01`), embedded in the file.
