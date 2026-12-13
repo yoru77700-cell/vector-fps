@@ -1,5 +1,13 @@
 # Shared worklog
 
+## 2026-12-13 — Claude (v12 real weapon models, added beside index.html)
+
+- Changed: Added `versions/vector-fps-v12-real-weapons.html`, built on v10. It has finer surface detail on guns, soldiers, bosses and props, extra soldier kit and rooms behind lit windows (v11, not published separately), and replaces the pistol, sniper and katana views with scanned models from Poly Haven (CC0: `service_pistol`, `bolt_action_rifle_7_62`, `antique_katana_01`), embedded in the file.
+- Why: The user asked for better graphics, approved the model download, then asked to publish.
+- Tested: All 18 weapons and the main modes on the lowest and highest graphics settings with no errors; pistol, sniper and katana damage as before; soldier, mini-boss and avatar hit zones identical to v10 (checked on v11); two browser tabs hosted and joined a co-op match on the live site. Not tested on two separate devices, a real phone, Safari, Firefox or a controller.
+- Known limits: The file is 3.7 MB (v10 was 1.3 MB). Lower graphics settings draw the new models with colour textures only. The sniper no longer drops a magazine on reload. Mixing v10 and v12 players in one match is untested. `index.html` and the older version files were not changed.
+- Next: The merge of this line with `index.html` is still undecided.
+
 ## 2026-12-12 — Claude (v10 hardening build, added beside index.html)
 
 - Changed: Added `versions/vector-fps-v10-security.html`, built on v9. Multiplayer now checks every incoming message (hosts and joiners), the page has a content policy and the PeerJS script has an integrity hash, unfinished connections time out, damaged save data is cleaned up, two phone-layout overlaps are fixed, the multiplayer screen explains the public PeerJS service and IP visibility, and Race starts on the roof.
