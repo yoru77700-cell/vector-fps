@@ -3658,12 +3658,12 @@ async function vrInit(){
   }catch(e){console.warn('WebXR check failed',e)}
 }
 
-let last=performance.now(),bob=0;
+let last=performance.now(),bob=0,physicsAccumulator=0;const PHYSICS_DT=1/120,MAX_PHYSICS_STEPS=8;
 function loop(now){
   if(!vrOn)desktopFrame=requestAnimationFrame(loop);
-  const dt=Math.min(.033,(now-last)/1000);last=now;if(vrOn)vrPoll(dt);padPoll(dt);
+  const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(vrOn)vrPoll(dt);padPoll(dt);
   const live=net.started||(menu.style.display==="none"&&!wopen);
-  if(live&&!overOn&&!(TOUCH&&!vrOn&&innerHeight>innerWidth)){{const ns=TOUCH?2:3;for(let i=0;i<ns;i++)step(dt/ns)}if(++fr%90===0)cull();updateCombat(dt)}
+  if(live&&!overOn&&!(TOUCH&&!vrOn&&innerHeight>innerWidth)){physicsAccumulator=Math.min(physicsAccumulator+dt,PHYSICS_DT*MAX_PHYSICS_STEPS);let n=0;while(physicsAccumulator>=PHYSICS_DT&&n<MAX_PHYSICS_STEPS){step(PHYSICS_DT);physicsAccumulator-=PHYSICS_DT;n++}if(++fr%90===0)cull();updateCombat(dt)}else physicsAccumulator=0;
   mpFrame(dt,now);
   mHS.color.setScalar((POST?1.7:.9)+(POST?.55:.12)*Math.sin(now/110));
   const sp=Math.hypot(p.vx,p.vz);
