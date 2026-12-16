@@ -25,6 +25,8 @@ Device optimization is optional and disabled by default. From the in-game **GAME
 
 `versions/` holds standalone builds from other lines of the game that are not yet merged into `index.html`, such as the v8 multiplayer-maps build and the v9 boss build.
 
+The current experimental asset line is [`versions/vector-fps-v14-3-soldier-rooftop.html`](versions/vector-fps-v14-3-soldier-rooftop.html). It keeps only the Endless rooftop run entry point, uses the three imported low-poly soldiers for player/NPC visuals, uses the imported G34 Gen 6 as the pistol and VSS Vintorez as the sniper rifle, and removes the other ranged weapons from that build. The converted GLBs are in [`models/experimental/`](models/experimental/). The production `index.html` remains unchanged.
+
 Run the repository check from the project root with `python3 tools/check_game.py`. The deployed HTML intentionally uses CRLF line endings; `.gitattributes` records that policy, and `.gitignore` excludes generated Python caches and local tooling output.
 
 ## NPC art-style comparison

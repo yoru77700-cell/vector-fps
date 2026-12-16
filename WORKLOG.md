@@ -1,5 +1,13 @@
 # Shared worklog
 
+## 2026-12-16 — Codex (3-soldier rooftop experimental line)
+
+- Changed: Created the `experimental/3-soldier-rooftop-only` branch from `main`, with `backup/pre-3-soldier-experimental-2026-12-16` preserving the prior production point. Added `versions/vector-fps-v14-3-soldier-rooftop.html` and five web-ready GLBs under `models/experimental/`: three imported low-poly soldier variants, a trimmed G34 Gen 6, and a trimmed VSS Vintorez. The experimental build exposes only Endless rooftop run, assigns the soldier variants across local player/NPC visuals, uses the G34 as the pistol and VSS as the sniper, and removes the other ranged weapons from its weapon pool. `index.html` is unchanged.
+- Why: The user requested the supplied three soldier models for players/NPCs, the G34 for pistol, the VSS for sniper, no other guns, rooftop run only, and an experimental build with a backup.
+- Tested: GLB container headers and declared lengths; embedded JavaScript syntax; browser startup; mode menu; live rooftop run; all five GLB requests returned HTTP 200; no new runtime errors after fixing loader timing and legacy weapon-view references. The browser smoke test confirmed the G34 HUD and only the Endless mode card.
+- Limits: The imported models are visual replacements while the existing gameplay hit volumes remain for stable hit detection. This is an experimental standalone build and has not been merged into `index.html`.
+- Next: Playtest model scale/pose and weapon balance on additional browsers/devices before deciding whether to merge this line into production.
+
 ## 2026-12-13 — Claude (v13 plants and cracks, added beside index.html)
 
 - Changed: Added `versions/vector-fps-v13-plants-cracks.html`, built on v12. Grass, bushes and trees are made of separate blades, stems and leaves (potted plants, roof edges, Skyline and Dockyard maps, arena wall, jungle arena bushes, tree-boss canopy). Cracks in the roof, concrete, building walls and arena stone. Surface texture on solid objects, in a simpler form on phones.
