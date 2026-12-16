@@ -1,3 +1,10 @@
+## 2026-12-16 — Codex (preserve Blender model geometry)
+
+- Changed: Removed runtime recentering, height scaling, and yaw rotation from the three soldier roots; original GLB transforms, meshes, materials, and skinned animation data are retained when loaded. Weapon assets are placed inside a separate view mount that applies game-space scale, axis orientation, and centering without editing child mesh geometry or materials. VSS GLB refreshed from the Blender export.
+- Why: The user clarified that imported models must match the Blender models exactly.
+- Checked: Soldier GLBs retain their skins and Idle/Run/Jump clips; all five model GLBs pass header/length checks; embedded game JavaScript passes syntax validation; the experimental page opens its rooftop-only mode and runs with the G34 HUD/model loaded.
+- Limits: The G34 and VSS exports contain the weapon assembly meshes selected for the playable firearm; these are not every loose/display object from the source Blender scenes. In-game weapon size and placement are adjusted by the view mount. Animation necessarily changes soldier pose over time.
+
 # Shared worklog
 
 ## 2026-12-16 — Codex (animated soldier model refinement)
