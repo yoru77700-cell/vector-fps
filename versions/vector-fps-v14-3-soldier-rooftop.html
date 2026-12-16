@@ -1215,8 +1215,8 @@ gb(gunG,0,-.12,.12,.05,.14,.06,mBK,-.3);gb(gunG,0,.09,.06,.03,.03,.1,mBK);gb(gun
 gb(gunG,0,-.02,.34,.06,.08,.2,mTan);gb(gunG,0,-.11,.12,.06,.07,.075,mBK);gb(gunG,.05,-.15,.3,.08,.08,.5,mSl,.2);
 const muzG=mzl(gunG,0,.01,-.66);
 const reloadMag={};
-function addReloadMag(k,g,x,y,z,w,h,d){const old=gb(g,x,y,z,w,h,d,mBK);const fresh=gb(g,x,y,z,w*.92,h*.96,d*.92,mMtl);fresh.visible=false;reloadMag[k]={old,fresh,base:[x,y,z]}}
-function installModelMagazine(kind,gltf){const k=kind==='pistol'?'g34-mag':'vss-mag',v=VIEWS[kind];if(!v||!v.reload)return;const q=modelInstance(gltf),r=v.reload,b=r.base;for(const o of [r.old,r.fresh]){const holder=o.parent,idx=holder.children.indexOf(o);holder.remove(o);if(idx>=0){} }const target=kind==='pistol'?.14:.22;const make=()=>{const c=modelInstance(gltf),box=new THREE.Box3().setFromObject(c.root),size=box.getSize(new THREE.Vector3()),sc=target/Math.max(size.y,.001);c.root.scale.setScalar(sc);c.root.rotation.y=Math.PI/2;c.root.position.set(b[0],b[1],b[2]);v.g.add(c.root);return c.root};r.old=make();r.fresh=make();r.fresh.visible=false;r.base=b;MODEL_ROOTS.props[k]=gltf}
+function addReloadMag(k,g,x,y,z,w,h,d){const old=gb(g,x,y,z,w,h,d,mBK);const fresh=gb(g,x,y,z,w*.92,h*.96,d*.92,mMtl);old.visible=false;fresh.visible=false;reloadMag[k]={old,fresh,base:[x,y,z]}}
+function installModelMagazine(kind,gltf){const k=kind==='pistol'?'g34-mag':'vss-mag',v=VIEWS[kind];if(!v||!v.reload)return;const r=v.reload,b=r.base;for(const o of [r.old,r.fresh])o.parent?.remove(o);const target=kind==='pistol'?.14:.22;const make=()=>{const c=modelInstance(gltf),box=new THREE.Box3().setFromObject(c.root),size=box.getSize(new THREE.Vector3()),sc=target/Math.max(size.y,.001);c.root.scale.setScalar(sc);c.root.rotation.y=Math.PI/2;c.root.position.set(b[0],b[1],b[2]);v.g.add(c.root);return c.root};r.old=make();r.fresh=make();r.old.visible=false;r.fresh.visible=false;r.base=b;MODEL_ROOTS.props[k]=gltf}
 addReloadMag('rifle',gun,0,-.14,-.28,.055,.15,.09);
 addReloadMag('pistol',gunP,0,-.12,.06,.035,.14,.055);
 addReloadMag('sniper',gunS,0,-.13,.05,.05,.16,.07);
