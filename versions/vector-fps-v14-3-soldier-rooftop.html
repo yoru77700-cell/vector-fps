@@ -287,7 +287,7 @@ body.play #vrFloat{display:block}
   <button class="mbtn big vr" id="bVR" type="button" style="display:none">PLAY IN VR</button>
   
   <button class="mbtn big alt" id="bMP" style="display:none">MULTIPLAYER</button>
-  <button class="mbtn" id="bShop">GUN SHOP</button>
+  <button class="mbtn" id="bShop" style="display:none">GUN SHOP</button>
   <button class="mbtn" id="bCtl">CONTROLS</button>
   <button class="mbtn" id="bFull" type="button" aria-pressed="false">FULLSCREEN: OFF</button>
   <button class="mbtn" id="bGameSettings" style="display:none">GAMEPLAY</button>
@@ -1451,15 +1451,16 @@ function spawnEnemy(){
 
 // Experimental asset integration: imported models are visual replacements only;
 // original hit volumes remain in place so gameplay and hit registration stay stable.
-const MODEL_LIBRARY={},MODEL_USERS=[],MODEL_ROOTS={soldier:[],weapon:{}};
-function ghostProcedural(parts){for(const o of parts||[]){if(o.raycast===NOHIT)o.visible=false;else if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){m.transparent=true;m.opacity=0;m.depthWrite=false}}}}
-function normalizeModel(src,target){const root=src.clone(true),box=new THREE.Box3().setFromObject(root),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),s=target/Math.max(size.y,.001);root.scale.setScalar(s);root.position.set(-center.x*s,-box.min.y*s,-center.z*s);root.rotation.y=Math.PI;return root}
-function applySoldierModel(entity,kind){const src=MODEL_LIBRARY[kind];if(!src||entity.__soldierModel)return;ghostProcedural(entity.parts);const root=normalizeModel(src,2.15);entity.g.add(root);entity.__soldierModel=root;entity.__soldierKind=kind}
-function queueSoldierModel(entity,index){MODEL_USERS.push({entity,index});applySoldierModel(entity,['soldier-a','soldier-r','soldier-s'][index%3])}
-function applyWeaponModel(kind){const src=MODEL_LIBRARY[kind];if(!src||MODEL_ROOTS.weapon[kind])return;const v=VIEWS[kind],root=normalizeModel(src,kind==='pistol'?.78:1.65);root.position.y+=kind==='pistol'?.08:.02;for(const o of v.g.children)o.visible=false;v.g.add(root);MODEL_ROOTS.weapon[kind]=root}
-function loadExperimentalModels(){const begin=()=>{if(!THREE.GLTFLoader)return;const l=new THREE.GLTFLoader(),files={'soldier-a':'../models/experimental/soldier-a.glb','soldier-r':'../models/experimental/soldier-r.glb','soldier-s':'../models/experimental/soldier-s.glb','g34-gen6':'../models/experimental/g34-gen6.glb','vss-vintorez':'../models/experimental/vss-vintorez.glb'};for(const [key,url] of Object.entries(files))l.load(url,g=>{MODEL_LIBRARY[key]=g.scene;for(const q of MODEL_USERS)applySoldierModel(q.entity,['soldier-a','soldier-r','soldier-s'][q.index%3]);if(key==='g34-gen6')applyWeaponModel('pistol');if(key==='vss-vintorez')applyWeaponModel('sniper')},undefined,e=>console.warn('MODEL LOAD FAILED',key,e));};if(THREE.GLTFLoader){begin();return}const tag=document.createElement('script');tag.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';tag.onload=begin;tag.onerror=()=>console.warn('GLTFLoader unavailable');document.head.appendChild(tag);}
+const MODEL_LIBRARY={},MODEL_USERS=[],MODEL_MIXERS=new Set(),MODEL_ROOTS={weapon:{}};
+function modelSource(kind){return MODEL_LIBRARY[kind]}
+function modelInstance(gltf){const source=gltf.scene,root=source.clone(true),map=new Map();const a=[],b=[];source.traverse(o=>a.push(o));root.traverse(o=>b.push(o));for(let i=0;i<a.length;i++)map.set(a[i],b[i]);root.traverse(o=>{if(!o.isSkinnedMesh)return;const src=source.getObjectByProperty('uuid',o.uuid);if(src&&src.skeleton){const bones=src.skeleton.bones.map(x=>map.get(x));o.bind(new THREE.Skeleton(bones,src.skeleton.boneInverses.map(x=>x.clone())),o.bindMatrix.clone())}});const box=new THREE.Box3().setFromObject(root),size=box.getSize(new THREE.Vector3()),height=Math.max(size.y,.001),center=box.getCenter(new THREE.Vector3());root.position.set(-center.x,-box.min.y,-center.z);return {root,height,clips:gltf.animations||[]}}
+function setSoldierPose(entity,dt,speed,aim=0,jump=false){const a=entity.__soldierModel;if(!a)return;if(a.mixer){const moving=(speed||0)>.6,action=jump&&a.actions.Jump?a.actions.Jump:moving&&a.actions.Run?a.actions.Run:a.actions.Idle;if(action&&action!==a.current){if(a.current)a.current.fadeOut(.12);action.reset().fadeIn(.12).play();a.current=action}a.mixer.update(dt);return}const moving=Math.min(1,(speed||0)/5),phase=(a.phase||0)+dt*(5+moving*5);a.phase=phase;for(const b of a.bones){const n=b.name||'',leg=n==='Bone.007'||n==='Bone.010',shin=n==='Bone.008'||n==='Bone.011',arm=n==='Bone.006'||n==='Bone.035';if(leg)b.rotation.x=Math.sin(phase+(n==='Bone.007'?0:Math.PI))*moving*.48;else if(shin)b.rotation.x=Math.max(0,Math.sin(phase+(n==='Bone.008'?Math.PI:0)))*moving*.4;else if(arm)b.rotation.x=-.35+Math.sin(phase+(n==='Bone.006'?Math.PI:0))*moving*.22+aim*.2}}
+function attachSoldier(entity,index){if(entity.__soldierModel)return;const key=['soldier-a','soldier-r','soldier-s'][index%3],gltf=modelSource(key);if(!gltf)return;const q=modelInstance(gltf),scale=2.05/q.height;q.root.scale.setScalar(scale);q.root.rotation.y=Math.PI;entity.g.add(q.root);entity.__soldierModel={root:q.root,bones:[],phase:0,mixer:null,actions:{},current:null};for(const o of entity.parts||[]){if(o.raycast===NOHIT)o.visible=false;else if(o.material){for(const m of (Array.isArray(o.material)?o.material:[o.material])){m.transparent=true;m.opacity=0;m.depthWrite=false}}}q.root.traverse(o=>{if(o.isBone)entity.__soldierModel.bones.push(o)});if(q.clips.length){const mixer=new THREE.AnimationMixer(q.root),a=entity.__soldierModel.actions;q.clips.forEach(c=>{const n=c.name.toLowerCase(),role=n.includes('run')?'Run':n.includes('jump')?'Jump':'Idle';if(a[role])return;a[role]=mixer.clipAction(c);a[role].setLoop(role==='Jump'?THREE.LoopOnce:THREE.LoopRepeat,role==='Jump'?1:Infinity);if(role==='Jump')a[role].clampWhenFinished=true});entity.__soldierModel.mixer=mixer;MODEL_MIXERS.add(mixer)}entity.__soldierKind=key}
+function queueSoldierModel(entity,index){MODEL_USERS.push({entity,index});attachSoldier(entity,index)}
+function attachWeaponModel(kind,gltf){if(MODEL_ROOTS.weapon[kind])return;const v=VIEWS[kind],q=modelInstance(gltf),target=kind==='pistol'?.72:1.35,s=target/Math.max(q.height,...Object.values(q.root.scale).filter(Number.isFinite),.001);q.root.scale.setScalar(s);q.root.rotation.y=Math.PI;for(const o of v.g.children)o.visible=false;v.g.add(q.root);MODEL_ROOTS.weapon[kind]=q.root}
+function loadExperimentalModels(){const begin=()=>{if(!THREE.GLTFLoader)return;const l=new THREE.GLTFLoader(),files={'soldier-a':'../models/experimental/soldier-a.glb','soldier-r':'../models/experimental/soldier-r.glb','soldier-s':'../models/experimental/soldier-s.glb','g34-gen6':'../models/experimental/g34-gen6.glb','vss-vintorez':'../models/experimental/vss-vintorez.glb'};for(const [key,url] of Object.entries(files))l.load(url,g=>{MODEL_LIBRARY[key]=g;for(const q of MODEL_USERS)if(!q.entity.__soldierModel)attachSoldier(q.entity,q.index);if(key==='g34-gen6')attachWeaponModel('pistol',g);if(key==='vss-vintorez')attachWeaponModel('sniper',g)},undefined,e=>console.warn('MODEL LOAD FAILED',key,e));};if(THREE.GLTFLoader){begin();return}const tag=document.createElement('script');tag.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';tag.onload=begin;tag.onerror=()=>console.warn('GLTFLoader unavailable');document.head.appendChild(tag);}
 function makeEnemy(x,z,y,forceMini,zone){
-  const pool=npcWeaponPool(),fallback='pistol',meleeRoll=Math.random()<.18,weaponId=meleeRoll?'knife':(forceMini&&pool.includes('mini')?'mini':(pool.length?pool[Math.random()*pool.length|0]:fallback)),mini=weaponId==='mini',uni=mini?mHv:mMgU;
+  const pool=npcWeaponPool(),fallback='pistol',meleeRoll=false,weaponId=pool.length?pool[Math.random()*pool.length|0]:fallback,mini=false,uni=mMgU;
   const melee=weaponId==='knife',style=melee?'melee':mini||weaponId==='ray'||Math.random()<.38?'spray':'deliberate',levelRoll=difficulty==='hard'?.5:difficulty==='normal'?.36:.25,level=clamp(1+Math.floor(dist/120)+(Math.random()<levelRoll?1:0),1,5),baseHp=mini?5:weaponId==='sniper'?4:3,maxHp=baseHp*(1+.08*(level-1));
   const home=zone||enemyHome(x,z),e={g:new THREE.Group(),hp:maxHp,maxHp,level,melee,style,mode:melee?'rush':style,weapon:weaponId,mini,x,z,y,zone:home,home,parts:[],dead:0,wt:Math.random()*9,hitT:0,thinkT:.2+Math.random()*.5,dodgeT:0,dodgeDir:1,sc:1+Math.random()*1.5,flT:0};
   const add=(par,x,y,z2,w,h,d,m,zone='body')=>{const o=new THREE.Mesh(rbox(w,h,d,.035),m);o.position.set(x,y,z2);hitAs(o,U,w,h,d);const kind=zone===1?'head':zone,head=kind==='head';o.userData={e,head,zone:kind,m};par.add(o);e.parts.push(o);return o};
@@ -1544,7 +1545,7 @@ function updateCombat(dt){
   updateBolts(dt);updateBoss(dt);updateFx(dt);updateNades(dt);updateSmoke(dt);updateCoins(dt);updateSparks(dt);updatePops(dt);updateDrops(dt);updateAmmoDrops(dt);
   for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.t-=dt;if(t.t<=0){scene.remove(t.l);tracers.splice(i,1)}}
   if(mode==='night')nightWaves(dt);if(mode==='boss'||(mode==='coop'&&net.role==='host'))bossRush(dt);if(mode==='endless')spawnT-=dt;if(mode==='endless'&&!boss&&dist>=bossAt)spawnBoss();if(mode==='endless'&&spawnT<=0&&enemies.length<6&&!boss){spawnEnemy();spawnT=Math.max(2.7,5.8-dist/360)*(.85+Math.random()*.5)}
-  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];
+  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];setSoldierPose(e,dt,e.animSpeed||0,0,e.y>0.35);
     if(e.hitT>0){e.hitT-=dt;if(e.hitT<=0)e.parts.forEach(o=>o.material=o.userData.m)}
     if(e.dead){e.dead+=dt;ENFX.die(e,dt);if(e.dead>1.6){scene.remove(e.g);enemies.splice(i,1)}continue}
     if(e.stunT>0){e.stunT-=dt;e.fl.visible=true;continue}
@@ -1569,7 +1570,7 @@ function updateCombat(dt){
     }else if(d<50&&d>3&&e.sc<=0&&!smoked(e.x,e.z)){
       if(e.mode==='spray'){if(!e.bn)e.bn=7+Math.random()*(5+e.level)|0;fireBolt(e);e.bn--;e.sc=e.bn>0?Math.max(.07,.14-.012*e.level):1.5+Math.random()*1.2}
       else{fireBolt(e);e.sc=(e.weapon==='sniper'?1.8:1.05)-Math.min(.22,e.level*.035)+Math.random()*.75}}
-    e.g.position.set(e.x,e.y,e.z);
+    e.animSpeed=Math.hypot(e.x-(e.animX??e.x),e.z-(e.animZ??e.z))/Math.max(dt,.001);e.animX=e.x;e.animZ=e.z;setSoldierPose(e,dt,e.animSpeed,0,e.y>0.35);e.g.position.set(e.x,e.y,e.z);
     if(d<1.3&&Math.abs(p.y-e.y)<1.6&&hurtCd<=0&&inv<=0){hurtCd=.8;noHurt=0;HUDX.from(e.x,e.z);HUDX.hurt(20);hp-=20;blink(.35);if(hp<=0){die();return}}
   }
 }
@@ -1601,13 +1602,16 @@ const WP={
   sniper:{n:'VSS VINTROREZ',cd:1.1,dmg:6,spread:.14,rec:2.4,kick:.085,kickYaw:.015,mag:10,reserve:50,reload:2.8,d:'VSS Vintorez integrally suppressed sniper rifle.'},
   knife:{n:'COMBAT KNIFE',cd:.32,dmg:3.2,melee:1,range:3.2,rec:2,d:'Fast close-quarters blade.'},katana:{n:'KATANA',cd:.85,dmg:7,melee:1,range:4.2,rec:3,d:'Long reach and heavy cutting damage.'},axe:{n:'BREACHING AXE',cd:1.05,dmg:10,melee:1,range:3.1,rec:4,d:'Slow, devastating swing.'},hammer:{n:'SLEDGE HAMMER',cd:1.2,dmg:13,melee:1,range:2.8,rec:5,d:'Massive impact at very short range.'},machete:{n:'MACHETE',cd:.62,dmg:5.5,melee:1,range:3.7,rec:2.8,d:'Rugged blade with a wide arc.'},taser:{n:'TACTICAL TASER',cd:.9,dmg:.8,melee:1,stun:1,stunTime:1.8,range:2.5,rec:2.2,d:'Low damage stun gun. Briefly disables enemies at close range.'},saber:{n:'ENERGY SWORD',cd:.55,dmg:6.5,melee:1,range:4,rec:2.5,d:'Twin swept energy blades.'},crowbar:{n:'CROWBAR',cd:.9,dmg:8,melee:1,range:3.2,rec:3.5,d:'Heavy improvised weapon.'},spear:{n:'TACTICAL SPEAR',cd:1,dmg:9,melee:1,range:5,rec:3.8,d:'Longest reach of the melee arsenal.'},chainsaw:{n:'CHAINSAW',cd:.16,dmg:1.1,melee:1,range:2.7,rec:1.2,auto:1,d:'Rapid low-range damage while held.'},shield:{n:'RIOT SHIELD',cd:1.1,dmg:4,melee:1,range:2.4,rec:4,d:'Heavy bash with defensive mass.'}};
 let weapon='pistol',equippedGun='pistol',equippedMelee='knife',spin=0,wopen=false,reloadT=0,heat=0,overheated=false,infiniteAmmo=false,noReload=false;const ammo={};const meleeOrder=['knife','taser','machete','crowbar','katana','spear','axe','hammer','saber','chainsaw','shield'],meleeAt=[0,3,6,10,15,21,28,36,45,55,66];const owned={pistol:1,sniper:1,knife:1,katana:0,axe:0,hammer:0,machete:0,taser:0,saber:0,crowbar:0,spear:0,chainsaw:0,shield:0};
-function unlockMelee(){for(let i=1;i<meleeOrder.length;i++){const k=meleeOrder[i];if(!owned[k]&&kills>=meleeAt[i]){owned[k]=1;toast(WP[k].n+' UNLOCKED');if(i===1)equippedMelee=k;saveGame()}}}
+function unlockMelee(){}
 for(const k in WP)if(WP[k].mag)ammo[k]={mag:WP[k].mag,reserve:WP[k].reserve};
 function cancelReload(){reloadT=0}
 function reload(){const w=WP[weapon],a=ammo[weapon];if(noReload||!w.mag||reloadT>0||!a||a.mag>=w.mag||(!infiniteAmmo&&a.reserve<=0))return;firing=false;scoped=false;reloadT=w.reload;toast('RELOADING')}
 function reloadStep(dt){if(reloadT<=0)return;reloadT-=dt;if(reloadT<=0){const w=WP[weapon],a=ammo[weapon],n=Math.min(w.mag-a.mag,infiniteAmmo?w.mag:a.reserve);a.mag+=n;if(!infiniteAmmo)a.reserve-=n;toast('READY')}}
 let cash=0;const bag={frag:0,smoke:0,med:0};
 try{const sv=JSON.parse(localStorage.getItem('vfpsSave')||'null');if(sv){cash=sv.cash|0;owned.pistol=sv.pistol?1:0;owned.sniper=sv.sniper?1:0;owned.ray=sv.ray?1:0;bag.frag=sv.frag|0;bag.smoke=sv.smoke|0;bag.med=sv.med|0;if(sv.melee)for(const k of meleeOrder)owned[k]=k==='knife'?1:(sv.melee[k]?1:0);if(sv.equippedMelee&&owned[sv.equippedMelee])equippedMelee=sv.equippedMelee;if(sv.equippedGun&&WP[sv.equippedGun]&&!WP[sv.equippedGun].melee&&owned[sv.equippedGun])equippedGun=sv.equippedGun}else bag.med=1}catch(e){}
+// This experiment deliberately exposes only the two imported firearm models.
+for(const k in owned)owned[k]=k==='pistol'||k==='sniper'?1:0;
+equippedGun='pistol';equippedMelee='knife';weapon='pistol';
 try{localStorage.removeItem('vfpsMini')}catch(e){}
 const wm=document.getElementById('wmenu'),$w=i=>document.getElementById(i),WK=Object.keys(WP);
 let wi=0,wLast=0,pv=null,pvRun=false;
@@ -2344,6 +2348,7 @@ function thirdCam(){
   cam.position.set(p.x-fx*D+rx*.8,Math.max(.4,p.y+1.55-fy*D+.35),p.z-fz*D+rz*.8);
 }
 function updateAvatar(dt,sp){
+  setSoldierPose(av,dt,sp,look.pitch,sliding||!grounded);
   av.g.position.set(p.x,p.y,p.z);av.g.rotation.y=look.yaw+Math.PI;
   av.t+=dt*sp*.45;const a=grounded&&!sliding?Math.sin(av.t)*Math.min(.9,sp/8):0;
   av.lL.rotation.x=a;av.lR.rotation.x=-a;av.aR.rotation.x=-1.4-look.pitch*.9;av.aL.rotation.x=-1.15-look.pitch*.9;
@@ -2582,7 +2587,7 @@ function updateRemotes(dt){
     r.x+=(t.x-r.x)*k;r.y+=(t.y-r.y)*k;r.z+=(t.z-r.z)*k;
     let dy=t.yaw-r.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));r.yaw+=dy*k;r.pitch+=(t.pitch-r.pitch)*k;
     const sp=Math.hypot(t.vx||0,t.vz||0);
-    a.g.position.set(r.x,r.y,r.z);a.g.rotation.y=r.yaw+Math.PI;
+    setSoldierPose(a,dt,sp,t.pitch,t.sl);a.g.position.set(r.x,r.y,r.z);a.g.rotation.y=r.yaw+Math.PI;
     a.t+=dt*sp*.45;const sw=t.sl?0:Math.sin(a.t)*Math.min(.9,sp/8);
     a.lL.rotation.x=sw;a.lR.rotation.x=-sw;a.aR.rotation.x=-1.4-r.pitch*.9;a.aL.rotation.x=-1.15-r.pitch*.9;
     a.g.scale.y=t.sl?.62:.95;a.g.rotation.x=t.hp<=0?-1.45:0;
@@ -3011,6 +3016,7 @@ HUDX.frame=dt=>{
 // ===================== GRAPHICS: air traffic, searchlights, steam, fireworks, live menu =====================
 {const css=document.createElement('style');css.textContent=`
 #mbg{display:none}
+#wmenu,#bWp{display:none!important}
 #menu{background:rgba(7,8,16,.74)}
 body.flyover #menu{background:radial-gradient(ellipse 42% 56% at 50% 46%,rgba(8,6,18,.52),rgba(8,6,18,0) 100%),linear-gradient(180deg,rgba(8,8,20,.7) 0%,rgba(14,8,26,.12) 44%,rgba(10,5,14,.6) 100%)}
 .scr h2,.scr p{text-shadow:0 2px 8px #000,0 0 3px #000}

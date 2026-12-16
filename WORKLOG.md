@@ -1,5 +1,13 @@
 # Shared worklog
 
+## 2026-12-16 — Codex (animated soldier model refinement)
+
+- Changed: Added authored 30 fps Idle, Run, and Jump actions to each of the three imported soldier rigs and exported them in the experimental GLBs. The runtime now rebinds a private skeleton per character clone, chooses the matching clip from movement state, and uses a bone-driven fallback where needed. In the experimental UI, the shop and weapon locker are hidden and saved loadouts are constrained to G34/VSS; NPCs use only the two ranged weapon IDs.
+- Why: The user asked for faithful imported models with proper animations and requested the cycle of implementation, flaw finding, and fixes.
+- Tested in three passes: (1) GLB container, skin/joint counts, named animation clips and animation tracks; (2) Blender export of all three variants from the original source rig; (3) browser syntax/startup/game mode smoke test with no runtime errors. Existing model and rooftop visuals remain intact.
+- Limits: Jump clip switching is inferred from airborne state; no authored climb/slide/weapon-specific pose exists. The experiment’s old internal melee code remains in the source, but its shop/locker UI is hidden and saved ownership is cleared.
+- Next: Review the imported soldier scale and animation feel in a longer rooftop run, especially enemy movement and jump transitions, before any production merge.
+
 ## 2026-12-16 — Codex (3-soldier rooftop experimental line)
 
 - Changed: Created the `experimental/3-soldier-rooftop-only` branch from `main`, with `backup/pre-3-soldier-experimental-2026-12-16` preserving the prior production point. Added `versions/vector-fps-v14-3-soldier-rooftop.html` and five web-ready GLBs under `models/experimental/`: three imported low-poly soldier variants, a trimmed G34 Gen 6, and a trimmed VSS Vintorez. The experimental build exposes only Endless rooftop run, assigns the soldier variants across local player/NPC visuals, uses the G34 as the pistol and VSS as the sniper, and removes the other ranged weapons from its weapon pool. `index.html` is unchanged.
