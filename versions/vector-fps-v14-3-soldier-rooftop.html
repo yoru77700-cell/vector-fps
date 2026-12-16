@@ -406,9 +406,10 @@ if(window.__vfps)window.__vfps.stage='graphics context created';
 // ===================== GRAPHICS: renderer, quality, sky, lights =====================
 let GFXPREF='auto';try{GFXPREF=localStorage.getItem('vfpsGfx')||'auto'}catch(e){}
 if(GFXPREF==='auto'&&deviceOptProfile)GFXPREF=deviceOptQuality();
+const LOW_SPEC=(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||(navigator.deviceMemory&&navigator.deviceMemory<=4);
 // 0 = performance, 1 = phone, 2 = high, 3 = ultra
 const GL2=renderer.capabilities.isWebGL2;
-const GQ=!GL2||GFXPREF==='perf'?0:GFXPREF==='ultra'?3:GFXPREF==='high'?2:(TOUCH?1:2);
+const GQ=!GL2||GFXPREF==='perf'?0:GFXPREF==='ultra'?3:GFXPREF==='high'?2:(TOUCH||LOW_SPEC?1:2);
 const PBR=GQ>=2,POST=GQ>=1,SHADOWS=GQ>=2;
 const HDRTYPE=GL2?THREE.HalfFloatType:THREE.UnsignedByteType;
 const GFX={damage:0,night:false};
@@ -3207,8 +3208,8 @@ function adapt(ms){
   if(!POSTFX||GFXPREF==='ultra'||document.hidden||ms>120||ms<=0)return;
   emaMs+=(ms-emaMs)*.04;adaptT+=ms;if(adaptT<2500)return;adaptT=0;
   const s=POSTFX.getScale();
-  if(emaMs>23){if(s>.62)POSTFX.setScale(Math.max(.62,s-.13));else if(emaMs>29&&sun.castShadow)sun.castShadow=false}
-  else if(emaMs<17.6&&s<1)POSTFX.setScale(Math.min(1,s+.06));
+  if(emaMs>17.5){if(s>.62)POSTFX.setScale(Math.max(.62,s-.10));else if(emaMs>22&&sun.castShadow)sun.castShadow=false}
+  else if(emaMs<14.2&&s<1)POSTFX.setScale(Math.min(1,s+.04));
 }
 GFX.render=(dt,speed)=>{if(POSTFX)POSTFX.render(dt,speed||0);else{pMat.uniforms.uScale.value=renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360));renderer.render(scene,cam)}};
 let gfxLast=0;
