@@ -411,3 +411,10 @@ Coordination rule: read this file before starting. After each task, record what 
 - Why: A file can have a valid header and byte count while containing unusable or non-rigged model data; the old check would not catch that.
 - Tested: PR #9 merged into `main` (merge commit `d287dd3e67a5a198444c8a158f600ee50c36e00d`). The post-merge workflow result is still pending confirmation. Browser-side rendering/rigging remains unverified.
 - Next: Confirm all five models pass the new skin/scene checks. Continue audit on combat timing, hit registration and boss/multiplayer entity animation paths.
+
+
+## 2026-12-30 — ChatGPT (safe skinned-model clone fallback)
+
+- Changed: Found that if GLTFLoader succeeded but SkeletonUtils failed to load, the imported model path used `source.clone(true)`. That is not a safe clone strategy for skinned meshes because cloned meshes can retain incorrect/shared skeleton references. PR #10 now requires `THREE.SkeletonUtils.clone(source)` and explicitly retains procedural NPCs with a diagnostic if SkeletonUtils is missing. Added a regression assertion to CI.
+- Tested: PR #10 merged as `4345d4e0f598e4fbaa42363da9c04ebfcd65dc45`. The newer GLB-structure check and the new clone-safety check are awaiting their latest main-branch CI confirmation. No browser test has yet verified the imported-model path.
+- Next: Confirm current CI results, then continue auditing boss and multiplayer enemy animation paths and investigate whether their legacy render/hitbox handling has equivalent edge cases.
