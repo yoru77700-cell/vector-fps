@@ -1,3 +1,10 @@
+## 2026-12-30 — ChatGPT (graphics quality pass)
+
+- Changed: On the `graphics-quality-pass-2026-12` branch, increased the High graphics render pixel-ratio cap from 1.25× to 1.5×, raised texture anisotropy limits to 12× on High and 16× on Ultra (device capability permitting), increased directional shadow-map resolution to 1536² on High and 3072² on Ultra, and softened the shadow filtering slightly. Performance and Phone tiers are unchanged.
+- Why: Improve texture clarity at oblique angles and reduce visible shadow jaggedness while keeping the heavier settings opt-in through the existing graphics menu.
+- Tested: Exact single-occurrence source replacements were verified before committing. Browser visual/performance testing and the repository's full local check have not been run in this environment; treat this as an unverified graphics-quality pass pending review on desktop and mobile hardware.
+- Next: Test all four graphics tiers, check frame rate and memory use on a mid-range device, and tune or revert the Ultra shadow resolution if it causes performance or stability issues.
+
 # Shared worklog
 
 ## 2026-12-13 — Claude (v13 plants and cracks, added beside index.html)
