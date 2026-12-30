@@ -395,3 +395,11 @@ Coordination rule: read this file before starting. After each task, record what 
 - Changed: Found that enemy GLB support still depended on jsDelivr to load `GLTFLoader` and `SkeletonUtils`. If the CDN failed or was blocked, the game would use procedural fallback NPCs even though all five GLB assets were present. Vendored the matching official Three.js r128 loader and skeleton utility into `vendor/three-r128/`, included the upstream MIT license, and switched runtime loading to repository-relative paths. Extended CI to check that both vendor files exist and pass Node syntax checks.
 - Tested: PR #7 merged into `main` (merge commit `6260d90b851fcf361af4dad39e8666da102a020e`). Existing CI had passed before this change; a post-merge workflow run for this commit has not yet appeared. Live browser confirmation of local GLB loading remains outstanding.
 - Next: Confirm CI for PR #7, then run browser checks on all ranks. Continue checking multiplayer and boss enemy paths for separate model/animation implementations that may still use legacy procedural meshes.
+
+
+## 2026-12-30 — ChatGPT (local loader reliability and enemy recoil correction)
+
+- Changed: PR #7 removed the jsDelivr runtime dependency for enemy GLB support by vendoring the official Three.js r128 `GLTFLoader` and `SkeletonUtils` scripts, preserving the upstream MIT license, loading them from repository-relative paths, and adding syntax checks to CI.
+- Changed: PR #8 fixed a concrete rig-animation timer inversion. The firing blend had been calculated as `(.11 - e.flT) / .11` even though `e.flT` counts down; that left the firing/recoil pose fully blended while idle. It now follows the remaining muzzle-flash timer, and the repository checker guards against regression.
+- Tested: PR #7 merged as `6260d90b851fcf361af4dad39e8666da102a020e`; PR #8 merged as `ab70cea0608ebfd5e918684f26fc2aa1fd7a68d8`. GitHub Actions runs for the vendored-loader merge were queued/in progress at the time of this note; final CI result not yet confirmed. Browser rendering and animation quality remain unverified.
+- Next: Confirm CI passes on the latest main commit. Continue auditing all combat entities, especially boss rigs and multiplayer enemies, for animation timer/state mismatches and legacy-only hit effects. Then perform a real browser smoke test against the Pages build.
