@@ -727,10 +727,13 @@ function attachEnemyModel(e){
     try{
       const model=THREE.SkeletonUtils?THREE.SkeletonUtils.clone(source):source.clone(true);
       model.name='VectorFPS_Rank_'+rank;
+      const rankMeshes=[];
       model.traverse(o=>{
         if(o.isMesh){
           o.castShadow=SHADOWS;o.receiveShadow=SHADOWS;o.frustumCulled=false;
+          const originalMaterial=o.material;
           if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{m.side=THREE.DoubleSide;m.needsUpdate=true})}
+          rankMeshes.push({mesh:o,originalMaterial});
         }
       });
       // Measure the unscaled clone, then normalize it around its feet.
@@ -764,7 +767,7 @@ function attachEnemyModel(e){
         else if(/(spine|chest|torso|pelvis|hips|waist)/.test(n))rig.spine.push(entry);
         else if(/(neck|head)/.test(n))rig.head.push(entry);
       });
-      e.rigBones=rig;e.rankModel=modelRoot;e.rankModelRank=rank;e.rankModelState='ready';
+      e.rigBones=rig;e.rankModel=modelRoot;e.rankModelMeshes=rankMeshes;e.rankModelRank=rank;e.rankModelState='ready';
       if(!rig.arms.length&&!rig.legs.length&&!rig.spine.length&&!rig.head.length)console.warn('Rank '+rank+' loaded but no recognized animation bones were found');
     }catch(err){
       e.rankModelState='fallback';console.error('Could not attach rank '+rank+' enemy model; keeping procedural fallback.',err);
@@ -1602,7 +1605,7 @@ function updateBolts(dt){
     if(rm){scene.remove(b.m);bolts.splice(i,1)}}
 }
 function blink(o){padRumble(Math.min(.7,.2+o*1.5),.35,140,true);GFX.damage=Math.min(1,GFX.damage+o*2.4);flashEl.style.transition="none";flashEl.style.opacity=o;requestAnimationFrame(()=>{flashEl.style.transition="opacity .5s";flashEl.style.opacity=0})}
-function hurt(e,d){e.hp-=d;e.hitT=.07;if(e.level>=2||Math.random()<.35){e.dodgeT=Math.max(e.dodgeT||0,.25+.08*(e.level||1));e.dodgeDir=Math.random()<.5?-1:1;}e.parts.forEach(o=>o.material=mFl);const died=e.hp<=0&&!e.dead;if(died){e.dead=.001;kills++}HUDX.dmg(e,d,false);if(died)onKill(e,false)}
+function hurt(e,d){e.hp-=d;e.hitT=.07;if(e.level>=2||Math.random()<.35){e.dodgeT=Math.max(e.dodgeT||0,.25+.08*(e.level||1));e.dodgeDir=Math.random()<.5?-1:1;}e.parts.forEach(o=>o.material=mFl);if(e.rankModelMeshes)e.rankModelMeshes.forEach(q=>q.mesh.material=mFl);const died=e.hp<=0&&!e.dead;if(died){e.dead=.001;kills++}HUDX.dmg(e,d,false);if(died)onKill(e,false)}
 const HIT_MULT={head:3,upper:2,body:1};
 function hitZone(o){return o.userData.zone||(o.userData.head?'head':'body')}
 function damageValue(key,zone){return Number((WP[key].dmg*HIT_MULT[zone]).toFixed(1)).toString()}
@@ -1636,7 +1639,7 @@ function updateCombat(dt){
   for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.t-=dt;if(t.t<=0){scene.remove(t.l);tracers.splice(i,1)}}
   if(mode==='night')nightWaves(dt);if(mode==='boss'||(mode==='coop'&&net.role==='host'))bossRush(dt);if(mode==='endless')spawnT-=dt;if(mode==='endless'&&!boss&&dist>=bossAt)spawnBoss();if(mode==='endless'&&spawnT<=0&&enemies.length<6&&!boss){spawnEnemy();spawnT=Math.max(2.7,5.8-dist/360)*(.85+Math.random()*.5)}
   for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];
-    if(e.hitT>0){e.hitT-=dt;if(e.hitT<=0)e.parts.forEach(o=>o.material=o.userData.m)}
+    if(e.hitT>0){e.hitT-=dt;if(e.hitT<=0){e.parts.forEach(o=>o.material=o.userData.m);if(e.rankModelMeshes)e.rankModelMeshes.forEach(q=>q.mesh.material=q.originalMaterial)}}
     if(e.dead){e.dead+=dt;ENFX.die(e,dt);if(e.dead>1.6){scene.remove(e.g);enemies.splice(i,1)}continue}
     if(e.stunT>0){e.stunT-=dt;e.fl.visible=true;continue}
     if(mode==='endless'&&e.z>p.z+30){scene.remove(e.g);enemies.splice(i,1);continue}
