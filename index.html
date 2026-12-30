@@ -686,6 +686,17 @@ function enemyModelForRank(rank){
   }));
   return ENEMY_MODEL_CACHE.get(r);
 }
+function animateEnemyRig(e,gait,distance){
+  const r=e.rigBones;if(!r)return;
+  const aim=distance<60?.72:.18,phase=e.wt*1.6;
+  r.legs.forEach((q,i)=>{q.bone.rotation.x=q.base.x+Math.sin(phase+(i%2)*Math.PI)*gait*.72});
+  r.arms.forEach((q,i)=>{
+    const right=/right|\.r\b|_r\b/.test(q.bone.name.toLowerCase()),side=right?1:-1;
+    q.bone.rotation.x=q.base.x+(right?-aim:Math.sin(phase+Math.PI)*gait*.28);
+    q.bone.rotation.z=q.base.z+side*(right?.08:.035)+Math.sin(phase+(right?0:Math.PI))*gait*.12;
+  });
+  r.spine.forEach(q=>{q.bone.rotation.y=q.base.y+Math.sin(phase*.5)*.025});
+}
 function attachEnemyModel(e){
   const rank=clamp(Math.round(e.level||1),1,5);
   enemyModelForRank(rank).then(source=>{
@@ -701,8 +712,17 @@ function attachEnemyModel(e){
     const targetHeight=e.mini?2.45:2.2,scale=targetHeight/size.y;
     model.scale.setScalar(scale);
     model.position.set(0,-bounds.min.y*scale,0);
-    e.parts.forEach(o=>{if(o.raycast===NOHIT)o.visible=false});
     e.g.add(model);
+    const rig={arms:[],legs:[],spine:[],head:[]};
+    model.traverse(o=>{
+      if(!o.isBone)return;
+      const n=(o.name||'').toLowerCase(),entry={bone:o,base:o.rotation.clone()};
+      if(/(arm|shoulder|forearm|upperarm)/.test(n))rig.arms.push(entry);
+      else if(/(upleg|thigh|leg|calf|shin)/.test(n))rig.legs.push(entry);
+      else if(/(spine|chest|torso)/.test(n))rig.spine.push(entry);
+      else if(/(neck|head)/.test(n))rig.head.push(entry);
+    });
+    e.rigBones=rig;
     e.rankModel=model;e.rankModelRank=rank;
   });
 }
@@ -1588,7 +1608,7 @@ function updateCombat(dt){
       e.wt+=dt*(.8+sp*.22);
     }
     const a=Math.sin(e.wt*1.6)*.85;
-    e.lL.rotation.x=a;e.lR.rotation.x=-a;e.aL.rotation.x=e.mini&&d<60?-1.2:-a;e.aR.rotation.x=d<60?-1.4:a;
+    e.lL.rotation.x=a;e.lR.rotation.x=-a;e.aL.rotation.x=e.mini&&d<60?-1.2:-a;e.aR.rotation.x=d<60?-1.4:a;animateEnemyRig(e,a,d);
     e.fl.visible=(e.flT-=dt)>0;e.sc-=dt;
     if(e.mode==='rush'){
       if(d<2.35&&Math.abs(p.y-e.y)<1.7&&e.sc<=0&&!smoked(e.x,e.z)){e.sc=.62+Math.random()*.22;hurtP(14);e.aR.rotation.x=-2.2}
