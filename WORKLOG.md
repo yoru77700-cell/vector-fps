@@ -1,3 +1,10 @@
+## 2026-12-30 — ChatGPT (graphics quality pass)
+
+- Changed: On the `graphics-quality-pass-2026-12` branch, increased the High graphics render pixel-ratio cap from 1.25× to 1.5×, raised texture anisotropy limits to 12× on High and 16× on Ultra (device capability permitting), increased directional shadow-map resolution to 1536² on High and 3072² on Ultra, and softened the shadow filtering slightly. Performance and Phone tiers are unchanged.
+- Why: Improve texture clarity at oblique angles and reduce visible shadow jaggedness while keeping the heavier settings opt-in through the existing graphics menu.
+- Tested: Exact single-occurrence source replacements were verified before committing. Browser visual/performance testing and the repository's full local check have not been run in this environment; treat this as an unverified graphics-quality pass pending review on desktop and mobile hardware.
+- Next: Test all four graphics tiers, check frame rate and memory use on a mid-range device, and tune or revert the Ultra shadow resolution if it causes performance or stability issues.
+
 # Shared worklog
 
 ## 2026-12-13 — Claude (v13 plants and cracks, added beside index.html)
@@ -364,3 +371,11 @@ Coordination rule: read this file before starting. After each task, record what 
 - Changed: Increased upward camera impulse for every firearm, raised the sustained recoil cap, slowed vertical recovery, and strengthened weapon muzzle lift and rearward movement. Rifles and the minigun now climb more noticeably during sustained fire; heavy shots have a stronger kick.
 - Why: The previous recoil response was too subtle to make automatic fire feel forceful or require enough aim correction.
 - Next for Claude: Review recoil recovery and sustained climb in the live game, especially the minigun and sniper, and tune if aim becomes difficult to control.
+
+
+## 2026-12-30 — ChatGPT (animation refinement and adaptive frame pacing)
+
+- Changed: Made recoil settle with exponential decay rather than a fixed linear step; refined grounded weapon bob with a more natural asymmetric gait and subtle weapon roll; increased gait phase response slightly. Reworked the adaptive post-processing controller to respond in shorter intervals, target 60 Hz frame times, reduce internal render scale progressively, and disable sun shadows as a fallback on non-Ultra tiers. It now gradually restores quality when performance has headroom.
+- Why: Weapon motion should feel less mechanical and frame-time adaptation should react before sustained performance falls far below the 60 FPS target.
+- Tested: Source replacements were checked for unique matches and committed. No browser/device performance benchmark or visual playtest has been run. A guaranteed 60 FPS cannot be promised because browser scheduling, GPU/CPU capability, thermal throttling, VR mode, and scene load vary by device; the controller is best-effort and does not control the display refresh rate.
+- Next: Benchmark on representative desktop and mobile hardware; tune the adaptation thresholds and animation amplitudes from measured frame-time traces. Check reload, melee, scoped, and VR animation separately.
