@@ -738,10 +738,11 @@ function attachEnemyModel(e){
     model.traverse(o=>{
       if(!o.isBone)return;
       const n=(o.name||'').toLowerCase(),entry={bone:o,base:o.rotation.clone()};
-      const side=/left|_l\b|\.l\b/.test(n)?-1:/right|_r\b|\.r\b/.test(n)?1:(o.position.x<0?-1:1);
-      if(/(arm|shoulder|forearm|upperarm|wrist|hand)/.test(n))rig.arms.push({...entry,side,lower:/(forearm|lowerarm|wrist|hand)/.test(n)});
-      else if(/(upleg|thigh|leg|calf|shin|foot|ankle)/.test(n))rig.legs.push({...entry,side,lower:/(calf|shin|foot|ankle)/.test(n)});
-      else if(/(spine|chest|torso|pelvis|hips)/.test(n))rig.spine.push(entry);
+      if(/twist/.test(n))return;
+      const side=/^(l_|left)|(_l$|_l_)/.test(n)?-1:/^(r_|right)|(_r$|_r_)/.test(n)?1:(Math.abs(o.position.x)>.015?(o.position.x<0?-1:1):1);
+      if(/(upperarm|forearm|shoulder|clavicle|wrist|hand)/.test(n))rig.arms.push({...entry,side,lower:/(forearm|lowerarm|wrist|hand)/.test(n)});
+      else if(/(upleg|thigh|leg|calf|shin|foot|ankle|toe)/.test(n))rig.legs.push({...entry,side,lower:/(calf|shin|foot|ankle|toe)/.test(n)});
+      else if(/(spine|chest|torso|pelvis|hips|waist)/.test(n))rig.spine.push(entry);
       else if(/(neck|head)/.test(n))rig.head.push(entry);
     });
     e.rigBones=rig;
