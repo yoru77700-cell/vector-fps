@@ -734,6 +734,9 @@ function attachEnemyModel(e){
     model.scale.setScalar(scale);
     model.position.set(0,-bounds.min.y*scale,0);
     e.g.add(model);
+    // Replace the legacy merged procedural render meshes once the GLB is ready.
+    // Keep the original hitbox objects in the enemy hierarchy for gameplay targeting.
+    e.parts.forEach(o=>{if(o.userData&&o.userData.m)o.visible=false});
     const rig={arms:[],legs:[],spine:[],head:[]};
     model.traverse(o=>{
       if(!o.isBone)return;
