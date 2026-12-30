@@ -45,7 +45,7 @@ def check_glb(path: Path, require_skin: bool = False) -> int:
     if chunk_type != 0x4E4F534A or json_length < 2 or 20 + json_length > len(data):
         fail(f"{path.relative_to(ROOT)} has no valid leading JSON chunk")
     try:
-        document = json.loads(data[20:20 + json_length].decode("utf-8").rstrip(" \\t\\r\\n\\0"))
+        document = json.loads(data[20:20 + json_length].decode("utf-8").rstrip(" \t\r\n\0"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         fail(f"{path.relative_to(ROOT)} has invalid GLB JSON: {exc}")
     if not document.get("meshes") or not document.get("nodes") or not document.get("scenes"):
