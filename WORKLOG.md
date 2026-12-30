@@ -379,3 +379,12 @@ Coordination rule: read this file before starting. After each task, record what 
 - Why: Weapon motion should feel less mechanical and frame-time adaptation should react before sustained performance falls far below the 60 FPS target.
 - Tested: Source replacements were checked for unique matches and committed. No browser/device performance benchmark or visual playtest has been run. A guaranteed 60 FPS cannot be promised because browser scheduling, GPU/CPU capability, thermal throttling, VR mode, and scene load vary by device; the controller is best-effort and does not control the display refresh rate.
 - Next: Benchmark on representative desktop and mobile hardware; tune the adaptation thresholds and animation amplitudes from measured frame-time traces. Check reload, melee, scoped, and VR animation separately.
+
+
+## 2026-12-30 — ChatGPT (enemy model integration, hit feedback and repository checks)
+
+- Changed: Reworked enemy GLB attachment in PR #4 so imported models are normalized around their feet, all legacy render meshes are hidden only after successful attachment, collision/hitbox objects remain available, and load/attachment failures retain the procedural fallback with diagnostics. Added imported-model mesh tracking in PR #5 so the existing damage flash is applied to visible GLB meshes and their original materials are restored after the flash.
+- Changed: Added PR #6 repository validation for the exact Rank 1–5 GLB mapping, GLB signatures and declared file lengths, the embedded JavaScript syntax, and the production HTML line-ending policy. Added a GitHub Actions workflow and corrected README text that incorrectly said the enemy models were reference-only and absent from gameplay.
+- Why: The imported model meshes were not receiving the hit flash, and the previous repository check validated only the knife asset rather than the five enemy assets that the loader depends on. The README also contradicted the current runtime integration.
+- Tested: PRs #4, #5 and #6 merged into main. The GitHub Actions workflow run has not yet appeared in the connector results. No browser visual playtest has been completed, so model appearance, animation quality, hitbox alignment and device performance remain unverified.
+- Next: Confirm the new Actions check passes; perform a real browser playtest of all five ranks, checking visible models, hit flash, movement, aiming, dodge, firing and death. Add a reproducible browser test harness for loading failures and gameplay smoke tests, then profile model memory/texture cost on desktop and mobile.
