@@ -14,7 +14,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = ROOT / "index.html"
-MODEL = ROOT / "models" / "vector-combat-knife.glb"
+MODEL_FILES = {
+    1: "rank-1-core-sci-fi-detailed-textured-posable-rigged.glb",
+    2: "rank-2-core-sci-fi-detailed-textured-posable-rigged.glb",
+    3: "rank-3-core-sci-fi-posable-rigged.glb",
+    4: "rank-4-core-sci-fi-posable-rigged.glb",
+    5: "rank-5-core-sci-fi-detailed-textured-posable-rigged.glb",
+}
+KNIFE_MODEL = ROOT / "models" / "vector-combat-knife.glb"
 
 
 def fail(message: str) -> None:
@@ -22,11 +29,21 @@ def fail(message: str) -> None:
     raise SystemExit(1)
 
 
+def check_glb(path: Path) -> int:
+    if not path.is_file():
+        fail(f"GLB asset is missing: {path.relative_to(ROOT)}")
+    data = path.read_bytes()
+    if len(data) < 12 or data[:4] != b"glTF":
+        fail(f"asset is not a valid GLB header: {path.relative_to(ROOT)}")
+    declared = struct.unpack_from("<I", data, 8)[0]
+    if declared != len(data):
+        fail(f"{path.relative_to(ROOT)} declares {declared} bytes, actual size is {len(data)}")
+    return len(data)
+
+
 def main() -> None:
     if not HTML.is_file():
         fail("index.html is missing")
-    if not MODEL.is_file():
-        fail("canonical knife GLB is missing")
 
     raw = HTML.read_bytes()
     if b"\r\n" not in raw:
@@ -36,26 +53,33 @@ def main() -> None:
                if "__threeReady.then" in x]
     if len(scripts) != 1:
         fail(f"expected exactly one game script, found {len(scripts)}")
+
+    mapping = re.search(r"const\s+ENEMY_MODEL_FILES\s*=\s*\{([^}]+)\}", scripts[0])
+    if not mapping:
+        fail("enemy rank model mapping is missing")
+    found = {int(rank): filename for rank, filename in
+             re.findall(r"(\d+)\s*:\s*'([^']+)'", mapping.group(1))}
+    if found != MODEL_FILES:
+        fail(f"enemy model mapping mismatch: expected {MODEL_FILES}, found {found}")
+
     extracted = ROOT / ".game-check.js"
     try:
         extracted.write_text(scripts[0], encoding="utf-8")
         subprocess.run(["node", "--check", str(extracted)], check=True)
     except FileNotFoundError:
         fail("node is required for the embedded script check")
+    except subprocess.CalledProcessError:
+        fail("embedded game JavaScript failed Node syntax validation")
     finally:
         extracted.unlink(missing_ok=True)
 
-    header = MODEL.read_bytes()
-    if len(header) < 12 or header[:4] != b"glTF":
-        fail("knife asset is not a GLB")
-    declared = struct.unpack_from("<I", header, 8)[0]
-    if declared != len(header):
-        fail(f"GLB length header is {declared}, actual length is {len(header)}")
-
     print("PASS: embedded JavaScript syntax")
-    crlf_lines = raw.count(b"\r\n")
-    print(f"PASS: CRLF production HTML ({crlf_lines} lines)")
-    print(f"PASS: knife GLB ({len(header)} bytes)")
+    print(f"PASS: CRLF production HTML ({raw.count(bytes([13, 10]))} lines)")
+    knife_size = check_glb(KNIFE_MODEL)
+    print(f"PASS: knife GLB ({knife_size} bytes)")
+    for rank, filename in MODEL_FILES.items():
+        size = check_glb(ROOT / "models" / filename)
+        print(f"PASS: Rank {rank} GLB ({size} bytes)")
 
 
 if __name__ == "__main__":
