@@ -725,7 +725,8 @@ function attachEnemyModel(e){
     if(!source){e.rankModelState='fallback';return}
     if(!e.g.parent||e.dead){e.rankModelState='cancelled';return}
     try{
-      const model=THREE.SkeletonUtils?THREE.SkeletonUtils.clone(source):source.clone(true);
+      if(!THREE.SkeletonUtils){e.rankModelState='fallback';console.error('Rank '+rank+' model requires SkeletonUtils for safe skinned-mesh cloning; keeping procedural fallback.');return;}
+      const model=THREE.SkeletonUtils.clone(source);
       model.name='VectorFPS_Rank_'+rank;
       const rankMeshes=[];
       model.traverse(o=>{
