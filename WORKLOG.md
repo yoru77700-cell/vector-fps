@@ -403,3 +403,11 @@ Coordination rule: read this file before starting. After each task, record what 
 - Changed: PR #8 fixed a concrete rig-animation timer inversion. The firing blend had been calculated as `(.11 - e.flT) / .11` even though `e.flT` counts down; that left the firing/recoil pose fully blended while idle. It now follows the remaining muzzle-flash timer, and the repository checker guards against regression.
 - Tested: PR #7 merged as `6260d90b851fcf361af4dad39e8666da102a020e`; PR #8 merged as `ab70cea0608ebfd5e918684f26fc2aa1fd7a68d8`. GitHub Actions runs for the vendored-loader merge were queued/in progress at the time of this note; final CI result not yet confirmed. Browser rendering and animation quality remain unverified.
 - Next: Confirm CI passes on the latest main commit. Continue auditing all combat entities, especially boss rigs and multiplayer enemies, for animation timer/state mismatches and legacy-only hit effects. Then perform a real browser smoke test against the Pages build.
+
+
+## 2026-12-30 — ChatGPT (GLB structural validation)
+
+- Changed: Extended `tools/check_game.py` beyond GLB magic/length checks. It now verifies GLB 2.0 version, the leading JSON chunk, valid JSON, and required scene/node/mesh structures. All five rank enemy GLBs must also declare a skin, matching their rigged gameplay role.
+- Why: A file can have a valid header and byte count while containing unusable or non-rigged model data; the old check would not catch that.
+- Tested: PR #9 merged into `main` (merge commit `d287dd3e67a5a198444c8a158f600ee50c36e00d`). The post-merge workflow result is still pending confirmation. Browser-side rendering/rigging remains unverified.
+- Next: Confirm all five models pass the new skin/scene checks. Continue audit on combat timing, hit registration and boss/multiplayer entity animation paths.
