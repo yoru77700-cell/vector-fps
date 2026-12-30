@@ -429,10 +429,10 @@ const rig=new THREE.Group();scene.add(rig);rig.add(cam);
 const _wq=new THREE.Quaternion(),_wp=new THREE.Vector3();
 function camWQ(){return cam.getWorldQuaternion(_wq)}
 function camWP(){return cam.getWorldPosition(_wp)}
-function fit(){const w=innerWidth||document.documentElement.clientWidth,h=innerHeight||document.documentElement.clientHeight,d=devicePixelRatio||1;renderer.setPixelRatio(GQ>=3?Math.min(d,2):GQ===2?Math.min(d,1.25):1);renderer.setSize(w,h,false);const st=renderer.domElement.style;st.width=w+'px';st.height=h+'px';cam.aspect=w/h;cam.updateProjectionMatrix()}fit();
+function fit(){const w=innerWidth||document.documentElement.clientWidth,h=innerHeight||document.documentElement.clientHeight,d=devicePixelRatio||1;renderer.setPixelRatio(GQ>=3?Math.min(d,2):GQ===2?Math.min(d,1.5):1);renderer.setSize(w,h,false);const st=renderer.domElement.style;st.width=w+'px';st.height=h+'px';cam.aspect=w/h;cam.updateProjectionMatrix()}fit();
 
 // ----- texture and geometry helpers -----
-const MAXAN=Math.min(8,renderer.capabilities.getMaxAnisotropy()),NOHIT=()=>{};
+const MAXAN=Math.min(GQ>=3?16:GQ>=2?12:4,renderer.capabilities.getMaxAnisotropy()),NOHIT=()=>{};
 function cvs(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h||w;if(draw)draw(c.getContext('2d'),c.width,c.height);return c}
 function tex(c){const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=MAXAN;return t}
 function speckle(g,w,h,n,cols,min,max){for(let i=0;i<n;i++){g.fillStyle=cols[Math.random()*cols.length|0];const s=min+Math.random()*(max-min);g.fillRect(Math.random()*w,Math.random()*h,s,s)}}
@@ -524,11 +524,11 @@ const fill=new THREE.DirectionalLight(0x6a86ff,PBR?.7:.45);fill.position.set(.45
 const playerLight=new THREE.PointLight(0xaec4ff,0,14);scene.add(playerLight);
 const flashLight=new THREE.PointLight(0xffb060,0,16,2);scene.add(flashLight);
 const torchBeam=new THREE.SpotLight(0xcfe0ff,0,34,.52,.7,1.2);torchBeam.visible=false;scene.add(torchBeam);scene.add(torchBeam.target);
-const SHSPAN=56,SHRES=GQ>=3?2048:1024;
+const SHSPAN=56,SHRES=GQ>=3?3072:1536;
 if(SHADOWS){
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sun.castShadow=true;
   sun.shadow.mapSize.set(SHRES,SHRES);const c=sun.shadow.camera;c.left=c.bottom=-SHSPAN/2;c.right=c.top=SHSPAN/2;c.near=1;c.far=150;
-  sun.shadow.bias=-.0005;sun.shadow.normalBias=.035;
+  sun.shadow.bias=-.0005;sun.shadow.normalBias=.035;sun.shadow.radius=2;
 }
 if(POST)document.getElementById('vignette').style.display='none';
 // ===================== GRAPHICS: surface materials =====================
