@@ -6,6 +6,7 @@ Requires Node.js for the embedded JavaScript syntax check.
 """
 from __future__ import annotations
 
+import json
 import re
 import struct
 import subprocess
@@ -29,17 +30,29 @@ def fail(message: str) -> None:
     raise SystemExit(1)
 
 
-def check_glb(path: Path) -> int:
+def check_glb(path: Path, require_skin: bool = False) -> int:
     if not path.is_file():
         fail(f"GLB asset is missing: {path.relative_to(ROOT)}")
     data = path.read_bytes()
-    if len(data) < 12 or data[:4] != b"glTF":
+    if len(data) < 20 or data[:4] != b"glTF":
         fail(f"asset is not a valid GLB header: {path.relative_to(ROOT)}")
-    declared = struct.unpack_from("<I", data, 8)[0]
+    version, declared = struct.unpack_from("<II", data, 4)
+    if version != 2:
+        fail(f"{path.relative_to(ROOT)} uses GLB version {version}, expected 2")
     if declared != len(data):
         fail(f"{path.relative_to(ROOT)} declares {declared} bytes, actual size is {len(data)}")
+    json_length, chunk_type = struct.unpack_from("<II", data, 12)
+    if chunk_type != 0x4E4F534A or json_length < 2 or 20 + json_length > len(data):
+        fail(f"{path.relative_to(ROOT)} has no valid leading JSON chunk")
+    try:
+        document = json.loads(data[20:20 + json_length].decode("utf-8").rstrip(" \\t\\r\\n\\0"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        fail(f"{path.relative_to(ROOT)} has invalid GLB JSON: {exc}")
+    if not document.get("meshes") or not document.get("nodes") or not document.get("scenes"):
+        fail(f"{path.relative_to(ROOT)} is missing required scene, node, or mesh data")
+    if require_skin and not document.get("skins"):
+        fail(f"{path.relative_to(ROOT)} is expected to contain a rigged skin")
     return len(data)
-
 
 def main() -> None:
     if not HTML.is_file():
@@ -90,7 +103,7 @@ def main() -> None:
     knife_size = check_glb(KNIFE_MODEL)
     print(f"PASS: knife GLB ({knife_size} bytes)")
     for rank, filename in MODEL_FILES.items():
-        size = check_glb(ROOT / "models" / filename)
+        size = check_glb(ROOT / "models" / filename, require_skin=True)
         print(f"PASS: Rank {rank} GLB ({size} bytes)")
 
 
