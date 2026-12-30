@@ -73,8 +73,18 @@ def main() -> None:
     finally:
         extracted.unlink(missing_ok=True)
 
+    vendor_files = (ROOT / "vendor/three-r128/GLTFLoader.js", ROOT / "vendor/three-r128/SkeletonUtils.js")
+    for vendor in vendor_files:
+        if not vendor.is_file() or vendor.stat().st_size < 1000:
+            fail(f"vendored Three.js support file is missing or unexpectedly small: {vendor.relative_to(ROOT)}")
+        try:
+            subprocess.run(["node", "--check", str(vendor)], check=True)
+        except subprocess.CalledProcessError:
+            fail(f"vendored JavaScript failed syntax validation: {vendor.relative_to(ROOT)}")
+
     print("PASS: embedded JavaScript syntax")
     print(f"PASS: CRLF production HTML ({raw.count(bytes([13, 10]))} lines)")
+    print("PASS: vendored Three.js r128 GLTFLoader and SkeletonUtils syntax")
     knife_size = check_glb(KNIFE_MODEL)
     print(f"PASS: knife GLB ({knife_size} bytes)")
     for rank, filename in MODEL_FILES.items():
