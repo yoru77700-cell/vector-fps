@@ -76,6 +76,8 @@ def main() -> None:
         fail(f"enemy model mapping mismatch: expected {MODEL_FILES}, found {found}")
     if "firing=clamp((e.flT||0)/.11,0,1)" not in scripts[0]:
         fail("enemy recoil blend must decay with the muzzle-flash timer")
+    if "if(!THREE.SkeletonUtils)" not in scripts[0] or "THREE.SkeletonUtils.clone(source)" not in scripts[0]:
+        fail("skinned enemy models must use SkeletonUtils cloning or stay on procedural fallback")
 
     extracted = ROOT / ".game-check.js"
     try:
