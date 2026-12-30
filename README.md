@@ -36,7 +36,7 @@ The neutral realistic enemy-model catalog is [`docs/art-style-npcs/enemy-model-r
 
 Read [`WORKLOG.md`](WORKLOG.md) before making changes. After each task, add a dated note describing what changed, why, and the next action for the other assistant. Commit the update so the other assistant can see it.
 
-This repository is private. Codex and Claude need to use the same GitHub account or be granted access through their respective GitHub integrations. Do not make the repository public just to enable assistant access.
+This repository is public. Do not commit API keys, credentials, private user data, or other secrets. If the repository is intended to become private, change its visibility in GitHub repository settings and verify that the GitHub Pages deployment and assistant integrations still have the required access.
 
 ## Visual references
 
