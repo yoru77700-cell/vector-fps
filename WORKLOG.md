@@ -371,3 +371,11 @@ Coordination rule: read this file before starting. After each task, record what 
 - Changed: Increased upward camera impulse for every firearm, raised the sustained recoil cap, slowed vertical recovery, and strengthened weapon muzzle lift and rearward movement. Rifles and the minigun now climb more noticeably during sustained fire; heavy shots have a stronger kick.
 - Why: The previous recoil response was too subtle to make automatic fire feel forceful or require enough aim correction.
 - Next for Claude: Review recoil recovery and sustained climb in the live game, especially the minigun and sniper, and tune if aim becomes difficult to control.
+
+
+## 2026-12-30 — ChatGPT (animation refinement and adaptive frame pacing)
+
+- Changed: Made recoil settle with exponential decay rather than a fixed linear step; refined grounded weapon bob with a more natural asymmetric gait and subtle weapon roll; increased gait phase response slightly. Reworked the adaptive post-processing controller to respond in shorter intervals, target 60 Hz frame times, reduce internal render scale progressively, and disable sun shadows as a fallback on non-Ultra tiers. It now gradually restores quality when performance has headroom.
+- Why: Weapon motion should feel less mechanical and frame-time adaptation should react before sustained performance falls far below the 60 FPS target.
+- Tested: Source replacements were checked for unique matches and committed. No browser/device performance benchmark or visual playtest has been run. A guaranteed 60 FPS cannot be promised because browser scheduling, GPU/CPU capability, thermal throttling, VR mode, and scene load vary by device; the controller is best-effort and does not control the display refresh rate.
+- Next: Benchmark on representative desktop and mobile hardware; tune the adaptation thresholds and animation amplitudes from measured frame-time traces. Check reload, melee, scoped, and VR animation separately.
