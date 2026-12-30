@@ -686,16 +686,37 @@ function enemyModelForRank(rank){
   }));
   return ENEMY_MODEL_CACHE.get(r);
 }
-function animateEnemyRig(e,gait,distance){
+function animateEnemyRig(e,gait,distance,dt){
   const r=e.rigBones;if(!r)return;
-  const aim=distance<60?.72:.18,phase=e.wt*1.6;
-  r.legs.forEach((q,i)=>{q.bone.rotation.x=q.base.x+Math.sin(phase+(i%2)*Math.PI)*gait*.72});
-  r.arms.forEach((q,i)=>{
-    const right=/right|\.r\b|_r\b/.test(q.bone.name.toLowerCase()),side=right?1:-1;
-    q.bone.rotation.x=q.base.x+(right?-aim:Math.sin(phase+Math.PI)*gait*.28);
-    q.bone.rotation.z=q.base.z+side*(right?.08:.035)+Math.sin(phase+(right?0:Math.PI))*gait*.12;
+  const phase=e.wt*1.6,move=clamp(Math.abs(gait),0,1),moving=distance>1.2;
+  const dodge=clamp((e.dodgeT||0)/.34,0,1),firing=clamp((.11-(e.flT||0))/.11,0,1);
+  const aim=distance<60?.72:.18,blend=(a,b,t)=>a+(b-a)*t;
+  const smooth=(v)=>v*v*(3-2*v);
+  const d=smooth(dodge),f=smooth(firing),stride=moving?move:0;
+  // Alternate hip drive and knee recovery; keep feet closer to neutral at low speed.
+  r.legs.forEach((q,i)=>{
+    const sign=q.side||((i%2)?1:-1),swing=Math.sin(phase+(sign>0?Math.PI:0))*stride;
+    const recovery=Math.max(0,Math.sin(phase+(sign>0?Math.PI:0)))*stride;
+    q.bone.rotation.x=q.base.x+swing*(q.lower?.30:.62)+(q.lower?recovery*.34:0);
+    q.bone.rotation.z=q.base.z+(q.lower?0:sign*d*.10);
   });
-  r.spine.forEach(q=>{q.bone.rotation.y=q.base.y+Math.sin(phase*.5)*.025});
+  // Two-handed weapon posture: shoulder/upper arm aims, forearm supports, wrists stay composed.
+  r.arms.forEach(q=>{
+    const sign=q.side||1,sideSwing=Math.sin(phase+(sign>0?0:Math.PI))*stride;
+    const targetX=q.lower?-.12:-aim;
+    q.bone.rotation.x=q.base.x+blend(sideSwing*.20,targetX,q.lower?.72:1)*(1-d*.45)+d*(q.lower?.18:.10);
+    q.bone.rotation.y=q.base.y+sign*(q.lower?.04:.08)+sideSwing*.035;
+    q.bone.rotation.z=q.base.z+sign*(q.lower?-.025:.035)+sign*d*.24;
+    // Brief, damped recoil is applied to the firing arm, not every arm bone equally.
+    if(sign>0)q.bone.rotation.x+=f*(q.lower?.10:.14);
+  });
+  r.spine.forEach((q,i)=>{
+    const weight=1/(i+1);
+    q.bone.rotation.x=q.base.x+stride*.025+d*.13-f*.035;
+    q.bone.rotation.y=q.base.y+Math.sin(phase*.5)*.018-d*(e.dodgeDir||1)*.10;
+    q.bone.rotation.z=q.base.z-d*(e.dodgeDir||1)*.12;
+  });
+  r.head.forEach(q=>{q.bone.rotation.x=q.base.x-stride*.025+d*.04;q.bone.rotation.z=q.base.z+d*(e.dodgeDir||1)*.06});
 }
 function attachEnemyModel(e){
   const rank=clamp(Math.round(e.level||1),1,5);
@@ -717,9 +738,10 @@ function attachEnemyModel(e){
     model.traverse(o=>{
       if(!o.isBone)return;
       const n=(o.name||'').toLowerCase(),entry={bone:o,base:o.rotation.clone()};
-      if(/(arm|shoulder|forearm|upperarm)/.test(n))rig.arms.push(entry);
-      else if(/(upleg|thigh|leg|calf|shin)/.test(n))rig.legs.push(entry);
-      else if(/(spine|chest|torso)/.test(n))rig.spine.push(entry);
+      const side=/left|_l\\b|\\.l\\b/.test(n)?-1:/right|_r\\b|\\.r\\b/.test(n)?1:(o.position.x<0?-1:1);
+      if(/(arm|shoulder|forearm|upperarm|wrist|hand)/.test(n))rig.arms.push({...entry,side,lower:/(forearm|lowerarm|wrist|hand)/.test(n)});
+      else if(/(upleg|thigh|leg|calf|shin|foot|ankle)/.test(n))rig.legs.push({...entry,side,lower:/(calf|shin|foot|ankle)/.test(n)});
+      else if(/(spine|chest|torso|pelvis|hips)/.test(n))rig.spine.push(entry);
       else if(/(neck|head)/.test(n))rig.head.push(entry);
     });
     e.rigBones=rig;
@@ -1608,7 +1630,7 @@ function updateCombat(dt){
       e.wt+=dt*(.8+sp*.22);
     }
     const a=Math.sin(e.wt*1.6)*.85;
-    e.lL.rotation.x=a;e.lR.rotation.x=-a;e.aL.rotation.x=e.mini&&d<60?-1.2:-a;e.aR.rotation.x=d<60?-1.4:a;animateEnemyRig(e,a,d);
+    e.lL.rotation.x=a;e.lR.rotation.x=-a;e.aL.rotation.x=e.mini&&d<60?-1.2:-a;e.aR.rotation.x=d<60?-1.4:a;animateEnemyRig(e,a,d,dt);
     e.fl.visible=(e.flT-=dt)>0;e.sc-=dt;
     if(e.mode==='rush'){
       if(d<2.35&&Math.abs(p.y-e.y)<1.7&&e.sc<=0&&!smoked(e.x,e.z)){e.sc=.62+Math.random()*.22;hurtP(14);e.aR.rotation.x=-2.2}
