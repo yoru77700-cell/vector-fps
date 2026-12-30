@@ -61,6 +61,8 @@ def main() -> None:
              re.findall(r"(\d+)\s*:\s*'([^']+)'", mapping.group(1))}
     if found != MODEL_FILES:
         fail(f"enemy model mapping mismatch: expected {MODEL_FILES}, found {found}")
+    if "firing=clamp((e.flT||0)/.11,0,1)" not in scripts[0]:
+        fail("enemy recoil blend must decay with the muzzle-flash timer")
 
     extracted = ROOT / ".game-check.js"
     try:

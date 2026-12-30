@@ -689,7 +689,7 @@ function enemyModelForRank(rank){
 function animateEnemyRig(e,gait,distance,dt){
   const r=e.rigBones;if(!r)return;
   const phase=e.wt*1.6,move=clamp(Math.abs(gait),0,1),moving=distance>1.2;
-  const dodge=clamp((e.dodgeT||0)/.34,0,1),firing=clamp((.11-(e.flT||0))/.11,0,1);
+  const dodge=clamp((e.dodgeT||0)/.34,0,1),firing=clamp((e.flT||0)/.11,0,1);
   const aim=distance<60?.72:.18,blend=(a,b,t)=>a+(b-a)*t;
   const smooth=(v)=>v*v*(3-2*v);
   const d=smooth(dodge),f=smooth(firing),stride=moving?move:0;
