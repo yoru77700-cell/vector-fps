@@ -720,37 +720,56 @@ function animateEnemyRig(e,gait,distance,dt){
 }
 function attachEnemyModel(e){
   const rank=clamp(Math.round(e.level||1),1,5);
+  e.rankModelState='loading';
   enemyModelForRank(rank).then(source=>{
-    if(!source||!e.g.parent||e.dead)return;
-    const model=THREE.SkeletonUtils?THREE.SkeletonUtils.clone(source):source.clone(true);
-    model.name='VectorFPS_Rank_'+rank;
-    model.traverse(o=>{
-      if(o.isMesh){o.castShadow=SHADOWS;o.receiveShadow=SHADOWS;o.frustumCulled=true;
-        if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{m.side=THREE.FrontSide;m.needsUpdate=true})}}
-    });
-    const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
-    if(!isFinite(size.y)||size.y<.1){console.warn('Invalid rank model bounds',rank);return}
-    const targetHeight=e.mini?2.45:2.2,scale=targetHeight/size.y;
-    model.scale.setScalar(scale);
-    model.position.set(0,-bounds.min.y*scale,0);
-    e.g.add(model);
-    // Replace the legacy merged procedural render meshes once the GLB is ready.
-    // Keep the original hitbox objects in the enemy hierarchy for gameplay targeting.
-    e.parts.forEach(o=>{if(o.userData&&o.userData.m)o.visible=false});
-    const rig={arms:[],legs:[],spine:[],head:[]};
-    model.traverse(o=>{
-      if(!o.isBone)return;
-      const n=(o.name||'').toLowerCase(),entry={bone:o,base:o.rotation.clone()};
-      if(/twist/.test(n))return;
-      const side=/^(l_|left)|(_l$|_l_)/.test(n)?-1:/^(r_|right)|(_r$|_r_)/.test(n)?1:(Math.abs(o.position.x)>.015?(o.position.x<0?-1:1):1);
-      if(/(upperarm|forearm|shoulder|clavicle|wrist|hand)/.test(n))rig.arms.push({...entry,side,lower:/(forearm|lowerarm|wrist|hand)/.test(n)});
-      else if(/(upleg|thigh|leg|calf|shin|foot|ankle|toe)/.test(n))rig.legs.push({...entry,side,lower:/(calf|shin|foot|ankle|toe)/.test(n)});
-      else if(/(spine|chest|torso|pelvis|hips|waist)/.test(n))rig.spine.push(entry);
-      else if(/(neck|head)/.test(n))rig.head.push(entry);
-    });
-    e.rigBones=rig;
-    e.rankModel=model;e.rankModelRank=rank;
-  });
+    if(!source){e.rankModelState='fallback';return}
+    if(!e.g.parent||e.dead){e.rankModelState='cancelled';return}
+    try{
+      const model=THREE.SkeletonUtils?THREE.SkeletonUtils.clone(source):source.clone(true);
+      model.name='VectorFPS_Rank_'+rank;
+      model.traverse(o=>{
+        if(o.isMesh){
+          o.castShadow=SHADOWS;o.receiveShadow=SHADOWS;o.frustumCulled=false;
+          if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{m.side=THREE.DoubleSide;m.needsUpdate=true})}
+        }
+      });
+      // Measure the unscaled clone, then normalize it around its feet.
+      model.updateMatrixWorld(true);
+      const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
+      if(!isFinite(size.y)||size.y<.1)throw new Error('invalid model bounds');
+      const targetHeight=e.mini?2.45:2.2,scale=targetHeight/size.y;
+      const modelRoot=new THREE.Group();modelRoot.name='VectorFPS_Rank_'+rank+'_ROOT';
+      model.scale.setScalar(scale);
+      model.position.set(-bounds.min.x*scale,-bounds.min.y*scale,-bounds.min.z*scale);
+      modelRoot.add(model);
+      e.g.add(modelRoot);
+      modelRoot.updateMatrixWorld(true);
+      // Hide every legacy render mesh, not just meshes carrying the batching marker.
+      // Their raycast methods remain intact, so gameplay hit detection can continue
+      // to use the original invisible collision geometry.
+      e.g.traverse(o=>{
+        if(!o.isMesh)return;
+        let parent=o,insideReplacement=false;
+        while(parent){if(parent===modelRoot){insideReplacement=true;break}parent=parent.parent}
+        if(!insideReplacement)o.visible=false;
+      });
+      const rig={arms:[],legs:[],spine:[],head:[]};
+      model.traverse(o=>{
+        if(!o.isBone)return;
+        const n=(o.name||'').toLowerCase(),entry={bone:o,base:o.rotation.clone()};
+        if(/twist/.test(n))return;
+        const side=/^(l_|left)|(_l$|_l_)/.test(n)?-1:/^(r_|right)|(_r$|_r_)/.test(n)?1:(Math.abs(o.position.x)>.015?(o.position.x<0?-1:1):1);
+        if(/(upperarm|forearm|shoulder|clavicle|wrist|hand)/.test(n))rig.arms.push({...entry,side,lower:/(forearm|lowerarm|wrist|hand)/.test(n)});
+        else if(/(upleg|thigh|leg|calf|shin|foot|ankle|toe)/.test(n))rig.legs.push({...entry,side,lower:/(calf|shin|foot|ankle|toe)/.test(n)});
+        else if(/(spine|chest|torso|pelvis|hips|waist)/.test(n))rig.spine.push(entry);
+        else if(/(neck|head)/.test(n))rig.head.push(entry);
+      });
+      e.rigBones=rig;e.rankModel=modelRoot;e.rankModelRank=rank;e.rankModelState='ready';
+      if(!rig.arms.length&&!rig.legs.length&&!rig.spine.length&&!rig.head.length)console.warn('Rank '+rank+' loaded but no recognized animation bones were found');
+    }catch(err){
+      e.rankModelState='fallback';console.error('Could not attach rank '+rank+' enemy model; keeping procedural fallback.',err);
+    }
+  }).catch(err=>{e.rankModelState='fallback';console.error('Rank '+rank+' enemy model load failed.',err)});
 }
 function rigify(e,key){ // same idea for character limbs; geometry is cached per enemy type
   const by=new Map();for(const o of e.parts){let l=by.get(o.parent);if(!l)by.set(o.parent,l=[]);l.push(o)}
