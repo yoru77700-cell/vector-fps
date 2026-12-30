@@ -738,7 +738,7 @@ function attachEnemyModel(e){
     model.traverse(o=>{
       if(!o.isBone)return;
       const n=(o.name||'').toLowerCase(),entry={bone:o,base:o.rotation.clone()};
-      const side=/left|_l\\b|\\.l\\b/.test(n)?-1:/right|_r\\b|\\.r\\b/.test(n)?1:(o.position.x<0?-1:1);
+      const side=/left|_l\b|\.l\b/.test(n)?-1:/right|_r\b|\.r\b/.test(n)?1:(o.position.x<0?-1:1);
       if(/(arm|shoulder|forearm|upperarm|wrist|hand)/.test(n))rig.arms.push({...entry,side,lower:/(forearm|lowerarm|wrist|hand)/.test(n)});
       else if(/(upleg|thigh|leg|calf|shin|foot|ankle)/.test(n))rig.legs.push({...entry,side,lower:/(calf|shin|foot|ankle)/.test(n)});
       else if(/(spine|chest|torso|pelvis|hips)/.test(n))rig.spine.push(entry);
